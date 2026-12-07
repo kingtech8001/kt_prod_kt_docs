@@ -1,11 +1,12 @@
-import 'package:kt_prod_kt_docs/app/widgets/inline_form_error.dart';
-import 'package:kt_prod_kt_docs/app/widgets/detail_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:kt_prod_kt_docs/app/data/models/document_model.dart';
 import 'package:kt_prod_kt_docs/app/modules/personal_docs/controllers/personal_doc_detail_controller.dart';
 import 'package:kt_prod_kt_docs/app/routes/app_routes.dart';
+import 'package:kt_prod_kt_docs/app/widgets/detail_skeleton.dart';
 import 'package:kt_prod_kt_docs/app/widgets/google_drive_logo.dart';
+import 'package:kt_prod_kt_docs/app/widgets/inline_form_error.dart';
+import 'package:kt_prod_kt_docs/app/widgets/responsive_pair.dart';
 import 'package:kt_prod_kt_docs/app/widgets/status_badge.dart';
 import 'package:kt_prod_kt_docs/app/widgets/web_scaffold.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_formatters.dart';
@@ -110,12 +111,16 @@ class PersonalDocDetailView extends GetView<PersonalDocDetailController> {
                 tooltip: 'Back to Personal Vault',
               ),
               const SizedBox(width: 8),
-              const Text(
-                'Personal & Insurance Vault',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+              const Flexible(
+                child: Text(
+                  'Personal & Insurance Vault',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               const Text(' / ', style: TextStyle(color: AppColors.textMuted)),
@@ -136,56 +141,59 @@ class PersonalDocDetailView extends GetView<PersonalDocDetailController> {
           const SizedBox(height: AppConstants.paddingMedium),
 
           // Main Header Row
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: doc.isGoogleAttachment
-                      ? const Color(0xFFF0FDF4)
-                      : (controller.isInsurance
-                            ? const Color(0xFFEFF6FF)
-                            : AppColors.primarySurface),
-                  borderRadius: BorderRadius.circular(
-                    AppConstants.radiusMedium,
-                  ),
-                  border: Border.all(
+          ResponsivePair(
+            first: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
                     color: doc.isGoogleAttachment
-                        ? const Color(0xFF86EFAC)
+                        ? const Color(0xFFF0FDF4)
                         : (controller.isInsurance
-                              ? const Color(0xFF93C5FD)
-                              : AppColors.primary.withValues(alpha: 0.2)),
+                              ? const Color(0xFFEFF6FF)
+                              : AppColors.primarySurface),
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusMedium,
+                    ),
+                    border: Border.all(
+                      color: doc.isGoogleAttachment
+                          ? const Color(0xFF86EFAC)
+                          : (controller.isInsurance
+                                ? const Color(0xFF93C5FD)
+                                : AppColors.primary.withValues(alpha: 0.2)),
+                    ),
+                  ),
+                  child: Center(
+                    child: doc.isGoogleAttachment
+                        ? const GoogleDriveLogo(size: 28)
+                        : Icon(
+                            controller.isInsurance
+                                ? Icons.health_and_safety_outlined
+                                : (doc.isPdf
+                                      ? Icons.picture_as_pdf
+                                      : Icons.badge_outlined),
+                            color: controller.isInsurance
+                                ? const Color(0xFF1D4ED8)
+                                : (doc.isPdf
+                                      ? AppColors.error
+                                      : AppColors.primary),
+                            size: 30,
+                          ),
                   ),
                 ),
-                child: Center(
-                  child: doc.isGoogleAttachment
-                      ? const GoogleDriveLogo(size: 28)
-                      : Icon(
-                          controller.isInsurance
-                              ? Icons.health_and_safety_outlined
-                              : (doc.isPdf
-                                    ? Icons.picture_as_pdf
-                                    : Icons.badge_outlined),
-                          color: controller.isInsurance
-                              ? const Color(0xFF1D4ED8)
-                              : (doc.isPdf
-                                    ? AppColors.error
-                                    : AppColors.primary),
-                          size: 30,
-                        ),
-                ),
-              ),
-              const SizedBox(width: AppConstants.paddingMedium),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
+                const SizedBox(width: AppConstants.paddingMedium),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: AppConstants.paddingSmall,
+                        runSpacing: AppConstants.paddingSmall,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
                             doc.title,
                             style: const TextStyle(
                               fontSize: 20,
@@ -195,89 +203,90 @@ class PersonalDocDetailView extends GetView<PersonalDocDetailController> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        StatusBadge(
-                          label: meta?.expiryDate == null
-                              ? 'NO EXPIRY (LIFETIME)'
-                              : (isExpired
-                                    ? 'EXPIRED'
-                                    : (isExpiringSoon ? 'EXPIRING' : 'ACTIVE')),
-                          type: meta?.expiryDate == null
-                              ? StatusBadgeType.success
-                              : (isExpired
-                                    ? StatusBadgeType.error
-                                    : (isExpiringSoon
-                                          ? StatusBadgeType.warning
-                                          : StatusBadgeType.success)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${meta?.personName ?? "General"}'
-                      '${meta?.relationship != null ? " (${meta!.relationship})" : ""}'
-                      ' • ${meta?.docTypeName ?? doc.subCategory}'
-                      '${meta?.policyNumber != null && meta!.policyNumber!.isNotEmpty ? " • Policy #: ${meta.policyNumber}" : ""}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
+                          StatusBadge(
+                            label: meta?.expiryDate == null
+                                ? 'NO EXPIRY (LIFETIME)'
+                                : (isExpired
+                                      ? 'EXPIRED'
+                                      : (isExpiringSoon
+                                            ? 'EXPIRING'
+                                            : 'ACTIVE')),
+                            type: meta?.expiryDate == null
+                                ? StatusBadgeType.success
+                                : (isExpired
+                                      ? StatusBadgeType.error
+                                      : (isExpiringSoon
+                                            ? StatusBadgeType.warning
+                                            : StatusBadgeType.success)),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        '${meta?.personName ?? "General"}'
+                        '${meta?.relationship != null ? " (${meta!.relationship})" : ""}'
+                        ' • ${meta?.docTypeName ?? doc.subCategory}'
+                        '${meta?.policyNumber != null && meta!.policyNumber!.isNotEmpty ? " • Policy #: ${meta.policyNumber}" : ""}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              // Action Buttons
-              Wrap(
-                spacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.textPrimary,
-                      side: const BorderSide(color: AppColors.border),
+              ],
+            ),
+            second: Wrap(
+              spacing: AppConstants.paddingSmall,
+              runSpacing: AppConstants.paddingSmall,
+              children: [
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: AppColors.border),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                  ),
+                  icon: const Icon(Icons.visibility_outlined, size: 16),
+                  label: const Text('Preview'),
+                  onPressed: () => controller.previewDocument(doc),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: AppColors.border),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                  ),
+                  icon: const Icon(Icons.download_outlined, size: 16),
+                  label: const Text('Download'),
+                  onPressed: () => controller.downloadDocument(doc),
+                ),
+                if (controller.canEdit)
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 12,
                       ),
                     ),
-                    icon: const Icon(Icons.visibility_outlined, size: 16),
-                    label: const Text('Preview'),
-                    onPressed: () => controller.previewDocument(doc),
-                  ),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.textPrimary,
-                      side: const BorderSide(color: AppColors.border),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
+                    icon: const Icon(Icons.post_add_rounded, size: 16),
+                    label: Text(
+                      controller.isInsurance
+                          ? 'Renew Policy'
+                          : 'Re-upload / New Version',
                     ),
-                    icon: const Icon(Icons.download_outlined, size: 16),
-                    label: const Text('Download'),
-                    onPressed: () => controller.downloadDocument(doc),
+                    onPressed: () => controller.openRenewDialog(doc),
                   ),
-                  if (controller.canEdit)
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                      ),
-                      icon: const Icon(Icons.post_add_rounded, size: 16),
-                      label: Text(
-                        controller.isInsurance
-                            ? 'Renew Policy'
-                            : 'Re-upload / New Version',
-                      ),
-                      onPressed: () => controller.openRenewDialog(doc),
-                    ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -295,10 +304,15 @@ class PersonalDocDetailView extends GetView<PersonalDocDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Row(
+              const Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Icon(
                     Icons.edit_note_rounded,
@@ -654,10 +668,15 @@ class PersonalDocDetailView extends GetView<PersonalDocDetailController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Toggle Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Icon(
                         hasExpiry
@@ -679,8 +698,10 @@ class PersonalDocDetailView extends GetView<PersonalDocDetailController> {
                       ),
                     ],
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         hasExpiry ? 'Has Expiry' : 'No Expiry (Lifetime)',
@@ -882,10 +903,15 @@ class PersonalDocDetailView extends GetView<PersonalDocDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Row(
+              Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Icon(
                     Icons.history_edu_rounded,
@@ -979,129 +1005,139 @@ class PersonalDocDetailView extends GetView<PersonalDocDetailController> {
           width: isCurrent ? 1.5 : 1.0,
         ),
       ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
-              border: Border.all(color: AppColors.border),
+      child: ResponsivePair(
+        first: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Icon(
+                item.isPdf
+                    ? Icons.picture_as_pdf
+                    : Icons.insert_drive_file_outlined,
+                color: item.isPdf ? AppColors.error : AppColors.primary,
+                size: 22,
+              ),
             ),
-            child: Icon(
-              item.isPdf
-                  ? Icons.picture_as_pdf
-                  : Icons.insert_drive_file_outlined,
-              color: item.isPdf ? AppColors.error : AppColors.primary,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: AppConstants.paddingMedium),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        item.title,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (isCurrent)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text(
-                          'CURRENT',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                      )
-                    else if (meta?.renewalCount != null &&
-                        meta!.renewalCount > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
+            const SizedBox(width: AppConstants.paddingMedium),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
                         child: Text(
-                          'Renewal #${meta.renewalCount}',
+                          item.title,
                           style: const TextStyle(
-                            fontSize: 10,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  '${meta?.policyNumber != null && meta!.policyNumber!.isNotEmpty ? "Policy #: ${meta.policyNumber} • " : ""}'
-                  '${meta?.expiryDate != null ? "Validity: ${meta?.issueDate != null ? AppFormatters.formatDate(meta!.issueDate) : ''} to ${AppFormatters.formatDate(meta!.expiryDate)}" : "Uploaded: ${AppFormatters.formatDate(item.createdAt)}"}'
-                  '${meta?.premiumAmount != null ? " • Premium: ${AppFormatters.formatCurrency(meta!.premiumAmount)}" : ""}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
+                      const SizedBox(width: 8),
+                      if (isCurrent)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Text(
+                            'CURRENT',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        )
+                      else if (meta?.renewalCount != null &&
+                          meta!.renewalCount > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'Renewal #${meta.renewalCount}',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${meta?.policyNumber != null && meta!.policyNumber!.isNotEmpty ? "Policy #: ${meta.policyNumber} • " : ""}'
+                    '${meta?.expiryDate != null ? "Validity: ${meta?.issueDate != null ? AppFormatters.formatDate(meta!.issueDate) : ''} to ${AppFormatters.formatDate(meta!.expiryDate)}" : "Uploaded: ${AppFormatters.formatDate(item.createdAt)}"}'
+                    '${meta?.premiumAmount != null ? " • Premium: ${AppFormatters.formatCurrency(meta!.premiumAmount)}" : ""}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        second: Wrap(
+          spacing: AppConstants.paddingSmall,
+          runSpacing: AppConstants.paddingSmall,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const SizedBox(width: AppConstants.paddingMedium),
+            StatusBadge(
+              label: meta?.expiryDate == null
+                  ? 'NO EXPIRY (LIFETIME)'
+                  : (isExpired
+                        ? 'EXPIRED'
+                        : (isExpiringSoon ? 'EXPIRING' : 'ACTIVE')),
+              type: meta?.expiryDate == null
+                  ? StatusBadgeType.success
+                  : (isExpired
+                        ? StatusBadgeType.error
+                        : (isExpiringSoon
+                              ? StatusBadgeType.warning
+                              : StatusBadgeType.success)),
+            ),
+            const SizedBox(width: AppConstants.paddingMedium),
+            Wrap(
+              spacing: 4,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.visibility_outlined, size: 19),
+                  tooltip: 'Preview Document',
+                  onPressed: () => controller.previewDocument(item),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.download_outlined, size: 19),
+                  tooltip: 'Download Document',
+                  onPressed: () => controller.downloadDocument(item),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: AppConstants.paddingMedium),
-          StatusBadge(
-            label: meta?.expiryDate == null
-                ? 'NO EXPIRY (LIFETIME)'
-                : (isExpired
-                      ? 'EXPIRED'
-                      : (isExpiringSoon ? 'EXPIRING' : 'ACTIVE')),
-            type: meta?.expiryDate == null
-                ? StatusBadgeType.success
-                : (isExpired
-                      ? StatusBadgeType.error
-                      : (isExpiringSoon
-                            ? StatusBadgeType.warning
-                            : StatusBadgeType.success)),
-          ),
-          const SizedBox(width: AppConstants.paddingMedium),
-          Wrap(
-            spacing: 4,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.visibility_outlined, size: 19),
-                tooltip: 'Preview Document',
-                onPressed: () => controller.previewDocument(item),
-              ),
-              IconButton(
-                icon: const Icon(Icons.download_outlined, size: 19),
-                tooltip: 'Download Document',
-                onPressed: () => controller.downloadDocument(item),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

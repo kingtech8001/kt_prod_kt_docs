@@ -1,13 +1,14 @@
-import 'package:kt_prod_kt_docs/app/widgets/inline_form_error.dart';
-import 'package:kt_prod_kt_docs/app/widgets/detail_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:kt_prod_kt_docs/app/data/models/appliance_warranty_model.dart';
 import 'package:kt_prod_kt_docs/app/data/models/document_model.dart';
 import 'package:kt_prod_kt_docs/app/modules/appliance_vault/controllers/appliance_detail_controller.dart';
 import 'package:kt_prod_kt_docs/app/routes/app_routes.dart';
+import 'package:kt_prod_kt_docs/app/widgets/detail_skeleton.dart';
 import 'package:kt_prod_kt_docs/app/widgets/google_drive_logo.dart';
+import 'package:kt_prod_kt_docs/app/widgets/inline_form_error.dart';
 import 'package:kt_prod_kt_docs/app/widgets/metric_card.dart';
+import 'package:kt_prod_kt_docs/app/widgets/responsive_pair.dart';
 import 'package:kt_prod_kt_docs/app/widgets/status_badge.dart';
 import 'package:kt_prod_kt_docs/app/widgets/web_scaffold.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_formatters.dart';
@@ -86,6 +87,18 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                     // 3. Metrics Summary Row
                     _buildMetricsRow(w),
                     const SizedBox(height: AppConstants.paddingLarge),
+
+                    // 3b. Separate Extended Warranty Bill(s) Section
+                    Obx(() {
+                      final extBills = controller.extendedWarrantyBills;
+                      if (extBills.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        children: [
+                          _buildExtendedWarrantyBillsSection(extBills),
+                          const SizedBox(height: AppConstants.paddingLarge),
+                        ],
+                      );
+                    }),
 
                     // 4. Responsive 2-Column Main Section
                     LayoutBuilder(
@@ -232,23 +245,22 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AppConstants.paddingSmall,
+                      runSpacing: AppConstants.paddingSmall,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (doc.isGoogleAttachment) ...[
                           const GoogleDriveLogo(size: 18),
-                          const SizedBox(width: 6),
                         ],
-                        Expanded(
-                          child: Text(
-                            productName,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
+                        Text(
+                          productName,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(width: 8),
                         StatusBadge(
                           label: w?.warrantyStatusDisplay ?? 'ACTIVE',
                           type:
@@ -260,7 +272,6 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                                     : StatusBadgeType.inactive),
                         ),
                         if ((w?.renewalCount ?? 0) > 0) ...[
-                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -317,7 +328,7 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                   OutlinedButton.icon(
                     onPressed: () => controller.previewDocument(),
                     icon: const Icon(Icons.visibility_outlined, size: 16),
-                    label: const Text('Preview Invoice'),
+                    label: const Text('Preview Main Bill'),
                   ),
                   OutlinedButton.icon(
                     onPressed: () => controller.downloadDocument(),
@@ -494,7 +505,10 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: AppConstants.paddingSmall,
+                  runSpacing: AppConstants.paddingSmall,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       w?.warrantyTypeDisplay ??
@@ -507,7 +521,6 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                     ),
                     if (w?.amcProvider != null &&
                         w!.amcProvider!.isNotEmpty) ...[
-                      const SizedBox(width: 8),
                       Text(
                         '(${w.amcProvider})',
                         style: TextStyle(
@@ -566,8 +579,10 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Text(
                 'PURCHASE & INVOICE DETAILS',
@@ -614,200 +629,173 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
           const Divider(height: 20),
 
           // Store Vendor & Invoice #
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Store / Vendor Name',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    TextField(
-                      controller: controller.storeVendorController,
-                      enabled: controller.canEdit,
-                      decoration: const InputDecoration(
-                        hintText: 'e.g. Vijay Sales',
-                        prefixIcon: Icon(Icons.storefront_outlined, size: 16),
-                      ),
-                    ),
-                  ],
+          ResponsivePair.fields(
+            first: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Store / Vendor Name',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Invoice / Bill Number',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    TextField(
-                      controller: controller.invoiceNumberController,
-                      enabled: controller.canEdit,
-                      decoration: const InputDecoration(
-                        hintText: 'e.g. INV-99128',
-                        prefixIcon: Icon(Icons.receipt_outlined, size: 16),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 4),
+                TextField(
+                  controller: controller.storeVendorController,
+                  enabled: controller.canEdit,
+                  decoration: const InputDecoration(
+                    hintText: 'e.g. Vijay Sales',
+                    prefixIcon: Icon(Icons.storefront_outlined, size: 16),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
+            second: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Invoice / Bill Number',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                TextField(
+                  controller: controller.invoiceNumberController,
+                  enabled: controller.canEdit,
+                  decoration: const InputDecoration(
+                    hintText: 'e.g. INV-99128',
+                    prefixIcon: Icon(Icons.receipt_outlined, size: 16),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
 
           // Billing Name & Purchase Amount
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Billing Name',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    TextField(
-                      controller: controller.billingNameController,
-                      enabled: controller.canEdit,
-                      decoration: const InputDecoration(
-                        hintText: 'e.g. King Technology Pvt Ltd',
-                        prefixIcon: Icon(Icons.person_outline, size: 16),
-                      ),
-                    ),
-                  ],
+          ResponsivePair.fields(
+            first: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Billing Name',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Purchase Amount (₹)',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    TextField(
-                      controller: controller.purchaseAmountController,
-                      enabled: controller.canEdit,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        hintText: 'e.g. 45000',
-                        prefixIcon: Icon(
-                          Icons.currency_rupee_outlined,
-                          size: 16,
-                        ),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 4),
+                TextField(
+                  controller: controller.billingNameController,
+                  enabled: controller.canEdit,
+                  decoration: const InputDecoration(
+                    hintText: 'e.g. King Technology Pvt Ltd',
+                    prefixIcon: Icon(Icons.person_outline, size: 16),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
+            second: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Purchase Amount (₹)',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                TextField(
+                  controller: controller.purchaseAmountController,
+                  enabled: controller.canEdit,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    hintText: 'e.g. 45000',
+                    prefixIcon: Icon(Icons.currency_rupee_outlined, size: 16),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
 
           // Customer Care Contact & Location
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Customer Care Number',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
+          ResponsivePair.fields(
+            first: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Customer Care Number',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                TextField(
+                  controller: controller.customerCareController,
+                  enabled: controller.canEdit,
+                  decoration: const InputDecoration(
+                    hintText: 'e.g. 1800 102 9300',
+                    prefixIcon: Icon(Icons.phone_in_talk_outlined, size: 16),
+                  ),
+                ),
+              ],
+            ),
+            second: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Premise / City Location',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 16,
+                        color: AppColors.textMuted,
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    TextField(
-                      controller: controller.customerCareController,
-                      enabled: controller.canEdit,
-                      decoration: const InputDecoration(
-                        hintText: 'e.g. 1800 102 9300',
-                        prefixIcon: Icon(
-                          Icons.phone_in_talk_outlined,
-                          size: 16,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          doc.address?.city != null &&
+                                  doc.address!.city.isNotEmpty
+                              ? '${doc.address!.city}${doc.address?.premiseName != null ? " • ${doc.address!.premiseName}" : ""}'
+                              : 'All Premises',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Premise / City Location',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.location_on_outlined,
-                            size: 16,
-                            color: AppColors.textMuted,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              doc.address?.city != null &&
-                                      doc.address!.city.isNotEmpty
-                                  ? '${doc.address!.city}${doc.address?.premiseName != null ? " • ${doc.address!.premiseName}" : ""}'
-                                  : 'All Premises',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textPrimary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -828,8 +816,10 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 'COVERED PRODUCTS (${w?.items.length ?? 1})',
@@ -876,7 +866,10 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
@@ -891,27 +884,25 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                 ),
               ),
               const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.productName,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.productName,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
                     ),
-                    Text(
-                      '${item.brand} • Model: ${item.modelNumber ?? "N/A"}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
+                  ),
+                  Text(
+                    '${item.brand} • Model: ${item.modelNumber ?? "N/A"}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               StatusBadge(
                 label: item.warrantyStatusDisplay,
@@ -1052,17 +1043,21 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Row(
-                children: const [
+              const Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
                   Icon(
                     Icons.history_rounded,
                     size: 18,
                     color: AppColors.primary,
                   ),
-                  SizedBox(width: 8),
                   Text(
                     'WARRANTY & RENEWAL HISTORY',
                     style: TextStyle(
@@ -1237,7 +1232,10 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -1262,7 +1260,6 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                         ),
                       ),
                       if (isCurrent) ...[
-                        const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
@@ -1282,7 +1279,6 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                           ),
                         ),
                       ],
-                      const Spacer(),
                       StatusBadge(
                         label: isLifetime
                             ? 'LIFETIME'
@@ -1306,7 +1302,10 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       if (warranty?.amcProvider != null &&
                           warranty!.amcProvider!.isNotEmpty) ...[
@@ -1317,7 +1316,6 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                             color: AppColors.textSecondary,
                           ),
                         ),
-                        const SizedBox(width: 10),
                       ],
                       Text(
                         'Ref: ${warranty?.policyNumber ?? warranty?.invoiceNumber ?? doc.documentNumber ?? "N/A"}',
@@ -1329,7 +1327,10 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         isLifetime
@@ -1347,7 +1348,6 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                       ),
                       if (warranty?.renewalAmount != null &&
                           warranty!.renewalAmount! > 0) ...[
-                        const SizedBox(width: 10),
                         Text(
                           'Cost: ₹${warranty.renewalAmount!.toStringAsFixed(0)}',
                           style: const TextStyle(
@@ -1372,8 +1372,10 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                     ),
                   ],
                   const Divider(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'Logged ${AppFormatters.formatDate(doc.createdAt)}',
@@ -1382,45 +1384,39 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
                           color: AppColors.textMuted,
                         ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          InkWell(
-                            onTap: () => controller.previewDocument(doc),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 2,
-                              ),
-                              child: Text(
-                                'Preview',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                      InkWell(
+                        onTap: () => controller.previewDocument(doc),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            'Preview',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          InkWell(
-                            onTap: () => controller.downloadDocument(doc),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 2,
-                              ),
-                              child: Text(
-                                'Download',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () => controller.downloadDocument(doc),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            'Download',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
@@ -1429,6 +1425,235 @@ class ApplianceDetailView extends GetView<ApplianceDetailController> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildExtendedWarrantyBillsSection(List<DocumentModel> extBills) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppConstants.paddingLarge),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: const [
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'EXTENDED WARRANTY BILL',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySurface,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${extBills.length} ${extBills.length == 1 ? 'Bill' : 'Bills'}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 20),
+          ...extBills.map((extDoc) => _buildExtendedWarrantyBillTile(extDoc)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExtendedWarrantyBillTile(DocumentModel extDoc) {
+    final extW = extDoc.applianceWarranty;
+    final wTypeLabel = extW?.warrantyTypeDisplay ?? 'Extended Warranty';
+    final validUpto = extW?.effectiveValidUpto;
+    final provider = extW?.amcProvider;
+    final policyNo = extW?.policyNumber ?? extDoc.documentNumber;
+    final cost = extW?.renewalAmount;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppConstants.paddingSmall),
+      padding: const EdgeInsets.all(AppConstants.paddingMedium),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact =
+              constraints.maxWidth < AppConstants.tabletBreakpoint;
+
+          final infoSection = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    extDoc.title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warrantyEmeraldLight,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      wTypeLabel,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.warrantyEmerald,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.insert_drive_file_outlined,
+                        size: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '${extDoc.fileName} (${AppFormatters.formatFileSize(extDoc.fileSize)})',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (provider != null && provider.isNotEmpty)
+                    Text(
+                      'Provider: $provider',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  if (policyNo != null && policyNo.isNotEmpty)
+                    Text(
+                      'Policy / Bill #: $policyNo',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  if (validUpto != null)
+                    Text(
+                      'Valid Until: ${AppFormatters.formatDate(validUpto)}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.warrantyEmerald,
+                      ),
+                    ),
+                  if (cost != null && cost > 0)
+                    Text(
+                      'Amount: ${AppFormatters.formatCurrency(cost)}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          );
+
+          final actionsSection = Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => controller.previewDocument(extDoc),
+                icon: const Icon(Icons.visibility_outlined, size: 15),
+                label: const Text('Preview Bill'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => controller.downloadDocument(extDoc),
+                icon: const Icon(Icons.download_outlined, size: 15),
+                label: const Text('Download'),
+              ),
+            ],
+          );
+
+          if (isCompact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                infoSection,
+                const SizedBox(height: 12),
+                actionsSection,
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: infoSection),
+              const SizedBox(width: AppConstants.paddingMedium),
+              actionsSection,
+            ],
+          );
+        },
       ),
     );
   }

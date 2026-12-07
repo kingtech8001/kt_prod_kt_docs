@@ -403,8 +403,7 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                   borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: Wrap(
                   children: [
                     InkWell(
                       onTap: () => controller.isGroupedView.value = true,
@@ -498,6 +497,9 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
 
               // Utility Type Dropdown
               Container(
+                constraints: const BoxConstraints(
+                  maxWidth: AppConstants.filterControlMaxWidth,
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
@@ -507,12 +509,14 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
+                    isExpanded: true,
                     value: controller.selectedUtilityType.value,
                     items: [
                       const DropdownMenuItem(
                         value: 'All Utilities',
                         child: Text(
                           'All Utilities',
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 13),
                         ),
                       ),
@@ -524,6 +528,7 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                               value: sub,
                               child: Text(
                                 sub,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(fontSize: 13),
                               ),
                             ),
@@ -540,6 +545,9 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
 
               // Payment Status Filter
               Container(
+                constraints: const BoxConstraints(
+                  maxWidth: AppConstants.filterControlMaxWidth,
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
@@ -549,12 +557,14 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
+                    isExpanded: true,
                     value: controller.selectedPaymentStatus.value,
                     items: const [
                       DropdownMenuItem(
                         value: 'all',
                         child: Text(
                           'All Payment Statuses',
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 13),
                         ),
                       ),
@@ -562,6 +572,7 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                         value: 'paid',
                         child: Text(
                           'Paid Only',
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 13),
                         ),
                       ),
@@ -569,6 +580,7 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                         value: 'pending',
                         child: Text(
                           'Pending Only',
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 13),
                         ),
                       ),
@@ -576,6 +588,7 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                         value: 'overdue',
                         child: Text(
                           'Overdue Only',
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 13),
                         ),
                       ),
@@ -713,12 +726,12 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
             );
           }
 
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              filters,
-              searchAndActions,
-            ],
+          return Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [filters, searchAndActions],
           );
         },
       ),
@@ -954,7 +967,10 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AppConstants.paddingSmall,
+                      runSpacing: AppConstants.paddingSmall,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text(
                           'LATEST BILL',
@@ -966,7 +982,6 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                           ),
                         ),
                         if (latest.isGoogleAttachment) ...[
-                          const SizedBox(width: 4),
                           const GoogleDriveLogo(size: 13),
                         ],
                       ],
@@ -1218,7 +1233,10 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: AppConstants.paddingSmall,
+                        runSpacing: AppConstants.paddingSmall,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text(
                             'LATEST BILL',
@@ -1230,7 +1248,6 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                             ),
                           ),
                           if (latest.isGoogleAttachment) ...[
-                            const SizedBox(width: 4),
                             const GoogleDriveLogo(size: 13),
                           ],
                         ],
@@ -1261,30 +1278,32 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      AppFormatters.formatCurrency(connection.latestBillAmount),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        AppFormatters.formatCurrency(connection.latestBillAmount),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    StatusBadge(
-                      label: connection.isPaid
-                          ? 'PAID'
-                          : (connection.isOverdue ? 'OVERDUE' : 'PENDING'),
-                      type: connection.isPaid
-                          ? StatusBadgeType.success
-                          : (connection.isOverdue
-                              ? StatusBadgeType.error
-                              : StatusBadgeType.warning),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      StatusBadge(
+                        label: connection.isPaid
+                            ? 'PAID'
+                            : (connection.isOverdue ? 'OVERDUE' : 'PENDING'),
+                        type: connection.isPaid
+                            ? StatusBadgeType.success
+                            : (connection.isOverdue
+                                ? StatusBadgeType.error
+                                : StatusBadgeType.warning),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1385,22 +1404,18 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
                     children: [
                       if (doc.isGoogleAttachment) ...[
                         const GoogleDriveLogo(size: 16),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppConstants.paddingSmall),
                       ],
                       Expanded(
-                        child: Text(
-                          doc.title,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            color: AppColors.textPrimary,
+                          child: Text(
+                            doc.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
-                        ),
                       ),
-                      if (doc.isGoogleAttachment) ...[
-                        const SizedBox(width: 6),
-                        const GoogleDriveBadge(compact: true),
-                      ],
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -1426,34 +1441,26 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
             ),
           ],
         ),
+        if (doc.isGoogleAttachment) ...[
+          const SizedBox(height: AppConstants.paddingSmall),
+          const GoogleDriveBadge(compact: true),
+        ],
         const Divider(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'City: ${addr?.city ?? "N/A"} • Due: ${AppFormatters.formatDate(u?.dueDate)}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  AppFormatters.formatCurrency(u?.billAmount),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-            _buildActionsRow(doc),
-          ],
+        Text(
+          'City: ${addr?.city ?? "N/A"} • Due: ${AppFormatters.formatDate(u?.dueDate)}',
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
+        const SizedBox(height: 4),
+        Text(
+          AppFormatters.formatCurrency(u?.billAmount),
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppConstants.paddingSmall),
+        _buildBillActions(doc),
       ],
     );
   }
@@ -1583,16 +1590,15 @@ class UtilityBillsView extends GetView<UtilityBillsController> {
             ],
           ),
         ),
-        _buildActionsRow(doc),
+        _buildBillActions(doc),
       ],
     );
   }
 
-  Widget _buildActionsRow(DocumentModel doc) {
+  Widget _buildBillActions(DocumentModel doc) {
     final u = doc.utilityMetadata;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
       children: [
         if (doc.isGoogleAttachment)
           IconButton(

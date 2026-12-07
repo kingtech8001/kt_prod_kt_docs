@@ -324,6 +324,9 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
 
   Widget _buildSubcategoryDropdown() {
     return Container(
+      constraints: const BoxConstraints(
+        maxWidth: AppConstants.filterControlMaxWidth,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -332,12 +335,14 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          isExpanded: true,
           value: controller.selectedSubcategory.value,
           items: [
             const DropdownMenuItem(
               value: 'All Appliances',
               child: Text(
                 'All Appliances',
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13),
               ),
             ),
@@ -349,6 +354,7 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
                     value: sub,
                     child: Text(
                       sub,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),
@@ -366,6 +372,9 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
 
   Widget _buildWarrantyStatusDropdown() {
     return Container(
+      constraints: const BoxConstraints(
+        maxWidth: AppConstants.filterControlMaxWidth,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -374,12 +383,14 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          isExpanded: true,
           value: controller.selectedWarrantyStatus.value,
           items: const [
             DropdownMenuItem(
               value: 'all',
               child: Text(
                 'All Warranty Statuses',
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13),
               ),
             ),
@@ -387,6 +398,7 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
               value: 'active',
               child: Text(
                 'Active Warranty',
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13),
               ),
             ),
@@ -394,6 +406,7 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
               value: 'expiring_soon',
               child: Text(
                 'Expiring in 30 Days',
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13),
               ),
             ),
@@ -401,6 +414,7 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
               value: 'expired',
               child: Text(
                 'Expired',
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13),
               ),
             ),
@@ -408,6 +422,7 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
               value: 'no_warranty',
               child: Text(
                 'No Warranty (Invoice Only)',
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13),
               ),
             ),
@@ -651,8 +666,8 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
                     ),
                   ],
                   const Divider(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -679,7 +694,8 @@ class ApplianceVaultView extends GetView<ApplianceVaultController> {
                             ),
                         ],
                       ),
-                      Row(
+                      const SizedBox(height: AppConstants.paddingSmall),
+                      Wrap(
                         children: [
                           IconButton(
                             icon: const Icon(Icons.info_outline, size: 18),

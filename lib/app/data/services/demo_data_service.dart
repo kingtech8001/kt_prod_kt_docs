@@ -1709,18 +1709,46 @@ class DemoDataService {
     String? newDescription,
   }) {
     final docs = getAllDocuments();
+    final nextRenewalCount =
+        (previousDoc.applianceWarranty?.renewalCount ?? 0) + 1;
     final prevIdx = docs.indexWhere((d) => d.id == previousDoc.id);
     if (prevIdx != -1) {
-      final prevExtra =
-          Map<String, dynamic>.from(docs[prevIdx].extraAttributes);
-      prevExtra['archived_reason'] = 'renewed';
-      docs[prevIdx] = docs[prevIdx].copyWith(
-        status: 'archived',
+      final prevDoc = docs[prevIdx];
+      final prevExtra = Map<String, dynamic>.from(prevDoc.extraAttributes);
+      prevExtra['renewal_count'] = nextRenewalCount;
+      prevExtra['has_extended_warranty_bill'] = true;
+
+      final updatedPrevItems = prevDoc.applianceWarranty?.items
+          .map(
+            (item) => item.copyWith(
+              extendedWarrantyUpto:
+                  newWarranty.extendedWarrantyUpto ?? item.extendedWarrantyUpto,
+              warrantyType: newWarranty.warrantyType,
+              policyNumber: newWarranty.policyNumber ?? item.policyNumber,
+              amcProvider: newWarranty.amcProvider ?? item.amcProvider,
+            ),
+          )
+          .toList();
+
+      final updatedPrevWarranty = prevDoc.applianceWarranty?.copyWith(
+        items: updatedPrevItems,
+        warrantyType: newWarranty.warrantyType,
+        extendedWarrantyUpto: newWarranty.extendedWarrantyUpto,
+        policyNumber: newWarranty.policyNumber,
+        amcProvider: newWarranty.amcProvider,
+        renewalAmount: newWarranty.renewalAmount,
+        renewalNotes: newWarranty.renewalNotes,
+        renewalCount: nextRenewalCount,
+      );
+
+      docs[prevIdx] = prevDoc.copyWith(
+        status: 'active',
         extraAttributes: prevExtra,
+        applianceWarranty: updatedPrevWarranty,
       );
       AppLogger.info(
         'DEMO_DATA_SERVICE',
-        'Archived previous appliance document ${previousDoc.id} to "archived" status.',
+        'Updated main appliance document ${previousDoc.id} with extended warranty metadata while keeping it active.',
       );
     }
 
@@ -1728,8 +1756,10 @@ class DemoDataService {
     final now = DateTime.now();
     final extraAttrs = <String, dynamic>{
       'storage_provider': 'supabase',
+      'is_extended_warranty_bill': true,
+      'parent_document_id': previousDoc.id,
       'previous_document_id': previousDoc.id,
-      'renewal_count': (previousDoc.applianceWarranty?.renewalCount ?? 0) + 1,
+      'renewal_count': nextRenewalCount,
       'warranty_type': newWarranty.warrantyType,
     };
     if (newWarranty.policyNumber != null) {
@@ -1802,6 +1832,7 @@ class DemoDataService {
       if (d.id == documentId) return true;
       if (d.applianceWarranty?.previousDocumentId == documentId) return true;
       if (d.extraAttributes['previous_document_id'] == documentId) return true;
+      if (d.extraAttributes['parent_document_id'] == documentId) return true;
 
       final s = d.applianceWarranty?.serialNumber?.trim().toLowerCase();
       if (cleanSerial != null && cleanSerial.isNotEmpty && s != null && s.isNotEmpty && s == cleanSerial) {

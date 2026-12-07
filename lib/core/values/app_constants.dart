@@ -189,6 +189,8 @@ class AppConstants {
   static const String catIdentityDocs = 'identity_docs';
   static const String catVehicleDocs = 'vehicle_docs';
 
+  static const String demoModeLabel = 'DEMO MODE (STATIC)';
+
   // Responsive Breakpoints (AI Master Context: Desktop > 1024px, Tablet 768-1024px, Mobile < 768px)
   static const double desktopBreakpoint = 1024.0;
   static const double tabletBreakpoint = 768.0;
@@ -202,6 +204,11 @@ class AppConstants {
   static const double paddingMedium = 16.0;
   static const double paddingLarge = 20.0;
   static const double paddingExtraLarge = 24.0;
+  static const double dialogHorizontalInset = 40.0;
+  static const double filterControlMaxWidth = 240.0;
+  static const double minInlineFieldWidth = 480.0;
+  static const double personalDocumentCardHeight = 320.0;
+  static const double vehicleDocumentCardHeight = 360.0;
   static const double paddingHero = 32.0;
 
   static const double radiusSmall = 8.0;

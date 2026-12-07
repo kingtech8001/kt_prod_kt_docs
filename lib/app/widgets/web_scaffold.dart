@@ -129,7 +129,7 @@ class _WebScaffoldState extends State<WebScaffold> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= AppConstants.desktopBreakpoint;
+    final isDesktop = width > AppConstants.desktopBreakpoint;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(

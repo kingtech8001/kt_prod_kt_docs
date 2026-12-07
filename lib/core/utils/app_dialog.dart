@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_snackbar.dart';
+import 'package:kt_prod_kt_docs/core/values/app_constants.dart';
 
 /// Centralized utility for managing dialogs and modals safely.
 /// Prevents GetX snackbar overlay conflicts, context corruption, and stuck button clicks.
 class AppDialog {
   AppDialog._();
+
+  static EdgeInsets responsiveInsets(BuildContext context) {
+    return MediaQuery.sizeOf(context).width < AppConstants.tabletBreakpoint
+        ? const EdgeInsets.all(AppConstants.paddingSmall)
+        : const EdgeInsets.symmetric(
+            horizontal: AppConstants.dialogHorizontalInset,
+            vertical: AppConstants.paddingExtraLarge,
+          );
+  }
 
   /// Shows a dialog after ensuring any active snackbar is dismissed.
   /// This prevents lingering snackbar overlays from capturing clicks or intercepting

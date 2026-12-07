@@ -1044,14 +1044,14 @@ class UtilityBillsSkeletonView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. City Chips Skeleton
-            const Row(
+            const Wrap(
+              spacing: AppConstants.paddingSmall,
+              runSpacing: AppConstants.paddingSmall,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ShimmerBox(width: 70, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 80, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 75, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 90, height: 28),
               ],
             ),
@@ -1069,13 +1069,15 @@ class UtilityBillsSkeletonView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: const Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
                     children: [
                       ShimmerBox(width: 120, height: 34),
-                      SizedBox(width: 12),
                       ShimmerBox(width: 140, height: 34),
                     ],
                   ),
@@ -1248,14 +1250,14 @@ class ApplianceVaultSkeletonView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Brand Filter Chips Skeleton
-            const Row(
+            const Wrap(
+              spacing: AppConstants.paddingSmall,
+              runSpacing: AppConstants.paddingSmall,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ShimmerBox(width: 75, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 85, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 70, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 90, height: 28),
               ],
             ),
@@ -1273,13 +1275,15 @@ class ApplianceVaultSkeletonView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: const Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
                     children: [
                       ShimmerBox(width: 130, height: 34),
-                      SizedBox(width: 12),
                       ShimmerBox(width: 150, height: 34),
                     ],
                   ),
@@ -1439,14 +1443,14 @@ class PersonalDocsSkeletonView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Person Filter Chips Skeleton
-            const Row(
+            const Wrap(
+              spacing: AppConstants.paddingSmall,
+              runSpacing: AppConstants.paddingSmall,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ShimmerBox(width: 80, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 90, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 75, height: 28),
-                SizedBox(width: 8),
                 ShimmerBox(width: 100, height: 28),
               ],
             ),
@@ -1464,13 +1468,15 @@ class PersonalDocsSkeletonView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: const Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
                     children: [
                       ShimmerBox(width: 140, height: 34),
-                      SizedBox(width: 12),
                       ShimmerBox(width: 200, height: 34),
                     ],
                   ),
@@ -1499,9 +1505,10 @@ class PersonalDocsSkeletonView extends StatelessWidget {
                       crossAxisCount: crossAxis,
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 16,
-                      mainAxisExtent: 260,
+                      mainAxisExtent: AppConstants.personalDocumentCardHeight,
                     ),
-                    itemBuilder: (context, index) => const PersonalDocCardSkeleton(),
+                    itemBuilder: (context, index) =>
+                        const PersonalDocCardSkeleton(),
                   );
                 },
               )
@@ -2022,12 +2029,13 @@ class DocumentUploadSkeletonView extends StatelessWidget {
           SizedBox(height: 12),
           ShimmerBox(width: 220, height: 12),
           SizedBox(height: 16),
-          Row(
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               ShimmerBox(width: 80, height: 32),
-              SizedBox(width: 8),
               ShimmerBox(width: 80, height: 32),
-              SizedBox(width: 8),
               ShimmerBox(width: 80, height: 32),
             ],
           ),

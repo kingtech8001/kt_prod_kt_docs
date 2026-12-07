@@ -10,6 +10,7 @@ import 'package:kt_prod_kt_docs/app/widgets/metric_card.dart';
 import 'package:kt_prod_kt_docs/app/widgets/web_scaffold.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_formatters.dart';
 import 'package:kt_prod_kt_docs/core/values/app_colors.dart';
+import 'package:kt_prod_kt_docs/core/values/app_constants.dart';
 
 class VehicleDocsView extends GetView<VehicleDocsController> {
   const VehicleDocsView({super.key});
@@ -1348,6 +1349,9 @@ class VehicleDocsView extends GetView<VehicleDocsController> {
       ];
 
       return Container(
+        constraints: const BoxConstraints(
+          maxWidth: AppConstants.filterControlMaxWidth,
+        ),
         height: 38,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
@@ -1357,6 +1361,7 @@ class VehicleDocsView extends GetView<VehicleDocsController> {
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
+            isExpanded: true,
             value: docTypes.contains(controller.selectedDocType.value)
                 ? controller.selectedDocType.value
                 : 'All Docs',
@@ -1369,7 +1374,7 @@ class VehicleDocsView extends GetView<VehicleDocsController> {
             items: docTypes.map((type) {
               return DropdownMenuItem(
                 value: type,
-                child: Text(type),
+                child: Text(type, overflow: TextOverflow.ellipsis),
               );
             }).toList(),
             onChanged: (val) {
@@ -1383,14 +1388,12 @@ class VehicleDocsView extends GetView<VehicleDocsController> {
 
   Widget _buildExpiryStatusFilter() {
     return Obx(() {
-      final statuses = [
-        'All',
-        'Active',
-        'Expiring in 30 Days',
-        'Expired',
-      ];
+      final statuses = ['All', 'Active', 'Expiring in 30 Days', 'Expired'];
 
       return Container(
+        constraints: const BoxConstraints(
+          maxWidth: AppConstants.filterControlMaxWidth,
+        ),
         height: 38,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
@@ -1400,6 +1403,7 @@ class VehicleDocsView extends GetView<VehicleDocsController> {
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
+            isExpanded: true,
             value: controller.selectedExpiryFilter.value,
             icon: const Icon(Icons.filter_list, size: 18),
             style: const TextStyle(
@@ -1410,7 +1414,10 @@ class VehicleDocsView extends GetView<VehicleDocsController> {
             items: statuses.map((status) {
               return DropdownMenuItem(
                 value: status,
-                child: Text(status == 'All' ? 'All Statuses' : status),
+                child: Text(
+                  status == 'All' ? 'All Statuses' : status,
+                  overflow: TextOverflow.ellipsis,
+                ),
               );
             }).toList(),
             onChanged: (val) {
@@ -1563,18 +1570,12 @@ class VehicleDocsView extends GetView<VehicleDocsController> {
           maxCrossAxisExtent: 420,
           mainAxisSpacing: 16,
           crossAxisSpacing: 16,
-          mainAxisExtent: 285.0,
+          mainAxisExtent: AppConstants.vehicleDocumentCardHeight,
         ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final doc = controller.vehicleDocuments[index];
-            return _VehicleDocumentCard(
-              doc: doc,
-              controller: controller,
-            );
-          },
-          childCount: controller.vehicleDocuments.length,
-        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final doc = controller.vehicleDocuments[index];
+          return _VehicleDocumentCard(doc: doc, controller: controller);
+        }, childCount: controller.vehicleDocuments.length),
       ),
     );
   }
@@ -1649,8 +1650,11 @@ class _VehicleDocumentCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Top row: Vehicle Reg Pill & Expiry Status Chip
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: AppConstants.paddingSmall,
+                  runSpacing: AppConstants.paddingSmall,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     // Vehicle Plate Badge
                     InkWell(
@@ -1775,7 +1779,10 @@ class _VehicleDocumentCard extends StatelessWidget {
                 const SizedBox(height: 4),
 
                 // Doc Type & Policy/Cert Number
-                Row(
+                Wrap(
+                  spacing: AppConstants.paddingSmall,
+                  runSpacing: AppConstants.paddingSmall,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -1797,17 +1804,14 @@ class _VehicleDocumentCard extends StatelessWidget {
                     ),
                     if (meta?.policyOrCertNumber != null &&
                         meta!.policyOrCertNumber!.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '# ${meta.policyOrCertNumber}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                            fontFamily: 'monospace',
-                          ),
+                      Text(
+                        '# ${meta.policyOrCertNumber}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                          fontFamily: 'monospace',
                         ),
                       ),
                     ],
@@ -1987,8 +1991,10 @@ class _VehicleDocumentCard extends StatelessWidget {
                 const SizedBox(height: 10),
 
                 // Bottom Action Toolbar (Preview, Download, Share, Fav, Delete, Renew, History)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  spacing: AppConstants.paddingSmall,
+                  runSpacing: AppConstants.paddingSmall,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       '${doc.fileType.toUpperCase()} • ${AppFormatters.formatFileSize(doc.fileSize)}',
@@ -1997,73 +2003,66 @@ class _VehicleDocumentCard extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (doc.isGoogleAttachment)
-                          IconButton(
-                            icon: const GoogleDriveLogo(size: 16),
-                            onPressed: () => controller.previewDocument(doc),
-                            tooltip: 'Open in Google Drive',
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        IconButton(
-                          icon: const Icon(Icons.download_outlined, size: 18),
-                          onPressed: () => controller.downloadDocument(doc),
-                          tooltip: 'Download',
-                          color: AppColors.textSecondary,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        if (controller.isRenewableDoc(doc) && controller.canEdit)
-                          IconButton(
-                            icon: const Icon(Icons.autorenew_rounded, size: 18),
-                            onPressed: () => controller.openRenewDocumentDialog(doc),
-                            tooltip: 'Renew Document',
-                            color: AppColors.primary,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        if (controller.isRenewableDoc(doc))
-                          IconButton(
-                            icon: const Icon(Icons.history_edu_outlined, size: 18),
-                            onPressed: () => controller.openRenewalHistoryDialog(doc),
-                            tooltip: 'Renewal History',
-                            color: AppColors.textSecondary,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        IconButton(
-                          icon: Icon(
-                            doc.isFavorite
-                                ? Icons.favorite
-                                : Icons.favorite_border,
-                            size: 18,
-                            color: doc.isFavorite
-                                ? AppColors.error
-                                : AppColors.textSecondary,
-                          ),
-                          onPressed: () => controller.toggleFavorite(doc),
-                          tooltip: 'Favorite',
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        if (controller.canEdit)
-                          IconButton(
-                            icon: const Icon(Icons.edit_outlined, size: 18),
-                            onPressed: () =>
-                                controller.openEditDocumentDialog(doc),
-                            tooltip: 'Edit',
-                            color: AppColors.textSecondary,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        if (controller.canDelete)
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline, size: 18),
-                            onPressed: () =>
-                                controller.softDeleteDocument(doc),
-                            tooltip: 'Delete',
-                            color: AppColors.error,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                      ],
+                    if (doc.isGoogleAttachment)
+                      IconButton(
+                        icon: const GoogleDriveLogo(size: 16),
+                        onPressed: () => controller.previewDocument(doc),
+                        tooltip: 'Open in Google Drive',
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    IconButton(
+                      icon: const Icon(Icons.download_outlined, size: 18),
+                      onPressed: () => controller.downloadDocument(doc),
+                      tooltip: 'Download',
+                      color: AppColors.textSecondary,
+                      visualDensity: VisualDensity.compact,
                     ),
+                    if (controller.isRenewableDoc(doc) && controller.canEdit)
+                      IconButton(
+                        icon: const Icon(Icons.autorenew_rounded, size: 18),
+                        onPressed: () =>
+                            controller.openRenewDocumentDialog(doc),
+                        tooltip: 'Renew Document',
+                        color: AppColors.primary,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    if (controller.isRenewableDoc(doc))
+                      IconButton(
+                        icon: const Icon(Icons.history_edu_outlined, size: 18),
+                        onPressed: () =>
+                            controller.openRenewalHistoryDialog(doc),
+                        tooltip: 'Renewal History',
+                        color: AppColors.textSecondary,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    IconButton(
+                      icon: Icon(
+                        doc.isFavorite ? Icons.favorite : Icons.favorite_border,
+                        size: 18,
+                        color: doc.isFavorite
+                            ? AppColors.error
+                            : AppColors.textSecondary,
+                      ),
+                      onPressed: () => controller.toggleFavorite(doc),
+                      tooltip: 'Favorite',
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    if (controller.canEdit)
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        onPressed: () => controller.openEditDocumentDialog(doc),
+                        tooltip: 'Edit',
+                        color: AppColors.textSecondary,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    if (controller.canDelete)
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        onPressed: () => controller.softDeleteDocument(doc),
+                        tooltip: 'Delete',
+                        color: AppColors.error,
+                        visualDensity: VisualDensity.compact,
+                      ),
                   ],
                 ),
               ],
@@ -2106,7 +2105,10 @@ class _VehicleDocumentListTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Top row: Plate + Title + Expiry
-                Row(
+                Wrap(
+                  spacing: AppConstants.paddingSmall,
+                  runSpacing: AppConstants.paddingSmall,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -2124,23 +2126,21 @@ class _VehicleDocumentListTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        doc.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    Text(
+                      doc.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     if (meta?.expiryDate != null) ...[
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 3),
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color:
                               meta!.statusBadgeColor.withValues(alpha: 0.12),
@@ -2176,74 +2176,57 @@ class _VehicleDocumentListTile extends StatelessWidget {
                 const Divider(height: 1, color: AppColors.border),
                 const SizedBox(height: 4),
                 // Bottom row: File type/size + Action buttons
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       '${doc.fileType.toUpperCase()} • ${AppFormatters.formatFileSize(doc.fileSize)}',
                       style: const TextStyle(
-                          fontSize: 11, color: AppColors.textSecondary),
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.visibility_outlined,
-                              size: 18),
+                          icon: const Icon(Icons.visibility_outlined, size: 18),
                           onPressed: () => controller.previewDocument(doc),
                           tooltip: 'Preview',
-                          padding: const EdgeInsets.all(6),
-                          constraints: const BoxConstraints(),
                         ),
-                        const SizedBox(width: 6),
                         IconButton(
                           icon: const Icon(Icons.download_outlined, size: 18),
                           onPressed: () => controller.downloadDocument(doc),
                           tooltip: 'Download',
-                          padding: const EdgeInsets.all(6),
-                          constraints: const BoxConstraints(),
                         ),
                         if (controller.isRenewableDoc(doc) && controller.canEdit) ...[
-                          const SizedBox(width: 6),
                           IconButton(
                             icon: const Icon(Icons.autorenew_rounded, size: 18, color: AppColors.primary),
                             onPressed: () => controller.openRenewDocumentDialog(doc),
                             tooltip: 'Renew Document',
-                            padding: const EdgeInsets.all(6),
-                            constraints: const BoxConstraints(),
                           ),
                         ],
                         if (controller.isRenewableDoc(doc)) ...[
-                          const SizedBox(width: 6),
                           IconButton(
                             icon: const Icon(Icons.history_edu_outlined, size: 18),
                             onPressed: () => controller.openRenewalHistoryDialog(doc),
                             tooltip: 'Renewal History',
-                            padding: const EdgeInsets.all(6),
-                            constraints: const BoxConstraints(),
                           ),
                         ],
                         if (controller.canEdit) ...[
-                          const SizedBox(width: 6),
                           IconButton(
                             icon: const Icon(Icons.edit_outlined, size: 18),
                             onPressed: () =>
                                 controller.openEditDocumentDialog(doc),
                             tooltip: 'Edit',
-                            padding: const EdgeInsets.all(6),
-                            constraints: const BoxConstraints(),
                           ),
                         ],
                         if (controller.canDelete) ...[
-                          const SizedBox(width: 6),
                           IconButton(
                             icon: const Icon(Icons.delete_outline, size: 18),
                             onPressed: () =>
                                 controller.softDeleteDocument(doc),
                             tooltip: 'Delete',
                             color: AppColors.error,
-                            padding: const EdgeInsets.all(6),
-                            constraints: const BoxConstraints(),
                           ),
                         ],
                       ],
@@ -2279,11 +2262,16 @@ class _VehicleDocumentListTile extends StatelessWidget {
                 size: 22,
               ),
             ),
-            title: Row(
+            title: Wrap(
+              spacing: AppConstants.paddingSmall,
+              runSpacing: AppConstants.paddingSmall,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
@@ -2297,16 +2285,13 @@ class _VehicleDocumentListTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    doc.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                Text(
+                  doc.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -2417,22 +2402,26 @@ class VehicleDocsSkeletonView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Vehicle Chips Skeleton
-                const Row(
+                const Wrap(
+                  spacing: AppConstants.paddingSmall,
+                  runSpacing: AppConstants.paddingSmall,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     ShimmerBox(
-                        width: 100,
-                        height: 32,
-                        borderRadius: BorderRadius.all(Radius.circular(16))),
-                    SizedBox(width: 8),
+                      width: 100,
+                      height: 32,
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                    ),
                     ShimmerBox(
-                        width: 130,
-                        height: 32,
-                        borderRadius: BorderRadius.all(Radius.circular(16))),
-                    SizedBox(width: 8),
+                      width: 130,
+                      height: 32,
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                    ),
                     ShimmerBox(
-                        width: 120,
-                        height: 32,
-                        borderRadius: BorderRadius.all(Radius.circular(16))),
+                      width: 120,
+                      height: 32,
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -2511,7 +2500,7 @@ class VehicleDocsSkeletonView extends StatelessWidget {
                     crossAxisCount: count,
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
-                    mainAxisExtent: count == 1 ? 245.0 : 285.0,
+                    mainAxisExtent: AppConstants.vehicleDocumentCardHeight,
                   ),
                   itemCount: 6,
                   itemBuilder: (context, index) => Container(

@@ -5,6 +5,7 @@ import 'package:kt_prod_kt_docs/app/routes/app_routes.dart';
 import 'package:kt_prod_kt_docs/app/widgets/app_shimmer.dart';
 import 'package:kt_prod_kt_docs/app/widgets/image_lightbox_dialog.dart';
 import 'package:kt_prod_kt_docs/app/widgets/pdf_viewer_dialog.dart';
+import 'package:kt_prod_kt_docs/app/widgets/responsive_pair.dart';
 import 'package:kt_prod_kt_docs/app/widgets/vault_mini_game.dart';
 import 'package:kt_prod_kt_docs/app/widgets/web_dropzone.dart';
 import 'package:kt_prod_kt_docs/app/widgets/web_scaffold.dart';
@@ -420,34 +421,6 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
     );
   }
 
-  /// Helper that renders 2 widgets side-by-side on Desktop/Tablet and stacked vertically on Mobile.
-  Widget _buildResponsiveRow({
-    required BuildContext context,
-    required Widget first,
-    required Widget second,
-    int firstFlex = 1,
-    int secondFlex = 1,
-  }) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < AppConstants.tabletBreakpoint;
-
-    if (isMobile) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [first, const SizedBox(height: 12), second],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(flex: firstFlex, child: first),
-        const SizedBox(width: 12),
-        Expanded(flex: secondFlex, child: second),
-      ],
-    );
-  }
-
   Widget _buildUtilityMetadataSection(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -461,10 +434,12 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          const Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Icon(Icons.bolt, color: AppColors.utilityAmber, size: 20),
-              SizedBox(width: 8),
               Text(
                 'Utility Bill Details',
                 style: TextStyle(
@@ -476,8 +451,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             ],
           ),
           const SizedBox(height: 12),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -552,8 +526,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             ),
           ),
           const SizedBox(height: 12),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -609,8 +582,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             ),
           ),
           const SizedBox(height: 12),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -698,17 +670,19 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            controller.dueDate.value != null
-                                ? AppFormatters.formatDate(
-                                    controller.dueDate.value!,
-                                  )
-                                : 'Select Due Date',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: controller.dueDate.value != null
-                                  ? AppColors.textPrimary
-                                  : AppColors.textMuted,
+                          Flexible(
+                            child: Text(
+                              controller.dueDate.value != null
+                                  ? AppFormatters.formatDate(
+                                      controller.dueDate.value!,
+                                    )
+                                  : 'Select Due Date',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: controller.dueDate.value != null
+                                    ? AppColors.textPrimary
+                                    : AppColors.textMuted,
+                              ),
                             ),
                           ),
                           const Icon(
@@ -743,7 +717,10 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Section Title
-          const Row(
+          const Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Icon(
                 Icons.receipt_long_outlined,
@@ -764,8 +741,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
           const SizedBox(height: 12),
 
           // Shared Invoice Details Row 1
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -802,8 +778,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
           const SizedBox(height: 12),
 
           // Shared Invoice Details Row 2
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -839,8 +814,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
           const SizedBox(height: 12),
 
           // Shared Invoice Details Row 3 (Purchase Date)
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -909,49 +883,43 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
           const SizedBox(height: 16),
 
           // Multi-Product Repeater Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.devices_other_outlined,
-                    color: AppColors.warrantyEmerald,
-                    size: 20,
+              const Icon(
+                Icons.devices_other_outlined,
+                color: AppColors.warrantyEmerald,
+                size: 20,
+              ),
+              const Text(
+                'Products & Warranties on this Bill',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Obx(
+                () => Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
                   ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Products & Warranties on this Bill',
-                    style: TextStyle(
-                      fontSize: 14,
+                  decoration: BoxDecoration(
+                    color: AppColors.warrantyEmerald.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${controller.applianceItems.length} ${controller.applianceItems.length == 1 ? "Product" : "Products"}',
+                    style: const TextStyle(
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: AppColors.warrantyEmerald,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Obx(
-                    () => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.warrantyEmerald.withValues(
-                          alpha: 0.15,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        '${controller.applianceItems.length} ${controller.applianceItems.length == 1 ? "Product" : "Products"}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.warrantyEmerald,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: () => controller.addApplianceItem(),
@@ -1013,8 +981,10 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Item Card Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Row(
                 children: [
@@ -1058,8 +1028,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
           const SizedBox(height: 10),
 
           // Item Category & Brand Row
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1169,8 +1138,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
           const SizedBox(height: 10),
 
           // Product Name & Item Price Row
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             firstFlex: 3,
             secondFlex: 2,
             first: Column(
@@ -1208,8 +1176,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
           const SizedBox(height: 10),
 
           // Serial Number & Care Number Row
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1256,30 +1223,34 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Obx(
-                      () => Row(
-                        children: [
-                          Icon(
-                            Icons.verified_outlined,
-                            size: 16,
-                            color: item.hasWarrantyCoverage.value
-                                ? AppColors.warrantyEmerald
-                                : AppColors.textMuted,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            item.hasWarrantyCoverage.value
-                                ? 'Warranty Coverage Active'
-                                : 'No Warranty (Invoice Only)',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Obx(
+                        () => Row(
+                          children: [
+                            Icon(
+                              Icons.verified_outlined,
+                              size: 16,
                               color: item.hasWarrantyCoverage.value
                                   ? AppColors.warrantyEmerald
-                                  : AppColors.textSecondary,
+                                  : AppColors.textMuted,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                item.hasWarrantyCoverage.value
+                                    ? 'Warranty Coverage Active'
+                                    : 'No Warranty (Invoice Only)',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: item.hasWarrantyCoverage.value
+                                      ? AppColors.warrantyEmerald
+                                      : AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     Obx(
@@ -1293,8 +1264,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                _buildResponsiveRow(
-                  context: context,
+                ResponsivePair.fields(
                   first: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1463,8 +1433,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             ],
           ),
           const SizedBox(height: 12),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1529,8 +1498,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             ),
           ),
           const SizedBox(height: 12),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1690,26 +1658,23 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Row(
-                children: [
-                  Icon(
-                    Icons.directions_car_outlined,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                  SizedBox(width: 8),
-                  Text(
-                    'Vehicle Document Details',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+              Icon(
+                Icons.directions_car_outlined,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              Text(
+                'Vehicle Document Details',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: () => controller.openAddVehicleDialog(),
@@ -1729,8 +1694,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             ],
           ),
           const SizedBox(height: 14),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1846,8 +1810,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  _buildResponsiveRow(
-                    context: context,
+                  ResponsivePair.fields(
                     first: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1944,8 +1907,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             );
           }),
           const SizedBox(height: 12),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2040,8 +2002,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             ),
           ),
           const SizedBox(height: 12),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2293,8 +2254,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             );
           }),
           const SizedBox(height: 12),
-          _buildResponsiveRow(
-            context: context,
+          ResponsivePair.fields(
             first: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2406,8 +2366,10 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  spacing: AppConstants.paddingSmall,
+                  runSpacing: AppConstants.paddingSmall,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       isUtility
@@ -2429,8 +2391,10 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
                           horizontal: 4,
                           vertical: 2,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: Wrap(
+                          spacing: AppConstants.paddingSmall,
+                          runSpacing: AppConstants.paddingSmall,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Icon(
                               Icons.settings_outlined,
@@ -2605,8 +2569,7 @@ class DocumentUploadView extends GetView<DocumentUploadController> {
             ] else ...[
               // 3. Fallback / Manual City and Locality fields
               const SizedBox(height: 14),
-              _buildResponsiveRow(
-                context: context,
+              ResponsivePair.fields(
                 firstFlex: 2,
                 secondFlex: 3,
                 first: Column(

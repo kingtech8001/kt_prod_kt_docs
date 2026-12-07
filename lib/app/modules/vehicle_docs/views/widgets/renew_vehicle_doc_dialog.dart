@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:kt_prod_kt_docs/app/data/models/document_model.dart';
 import 'package:kt_prod_kt_docs/app/data/models/vehicle_document_models.dart';
 import 'package:kt_prod_kt_docs/app/data/services/document_scanner_service.dart';
+import 'package:kt_prod_kt_docs/app/widgets/responsive_pair.dart';
 import 'package:kt_prod_kt_docs/app/widgets/web_dropzone.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_dialog.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_formatters.dart';
@@ -210,10 +211,12 @@ class RenewVehicleDocDialog extends StatelessWidget {
     }
 
     return Dialog(
+      insetPadding: AppDialog.responsiveInsets(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620, maxHeight: 850),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             // 1. Dialog Header
@@ -411,10 +414,14 @@ class RenewVehicleDocDialog extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.border)),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(16),
+                ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              child: Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                alignment: WrapAlignment.end,
                 children: [
                   TextButton(
                     onPressed: () {
@@ -422,7 +429,6 @@ class RenewVehicleDocDialog extends StatelessWidget {
                     },
                     child: const Text('Cancel'),
                   ),
-                  const SizedBox(width: 12),
                   Obx(
                     () => ElevatedButton.icon(
                       onPressed: isSubmitting.value
@@ -484,10 +490,16 @@ class RenewVehicleDocDialog extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Icon(Icons.lock_outline, size: 16, color: AppColors.primary),
-              const SizedBox(width: 6),
+              const Icon(
+                Icons.lock_outline,
+                size: 16,
+                color: AppColors.primary,
+              ),
               const Text(
                 'LOCKED VEHICLE & DOCUMENT BINDING',
                 style: TextStyle(
@@ -497,7 +509,6 @@ class RenewVehicleDocDialog extends StatelessWidget {
                   color: AppColors.primary,
                 ),
               ),
-              const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -512,43 +523,64 @@ class RenewVehicleDocDialog extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Vehicle Registration', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                    const SizedBox(height: 2),
-                    Text(
-                      meta?.vehicleNumber ?? 'Unknown Vehicle',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                    ),
-                    if (meta?.vehicleName != null && meta!.vehicleName.isNotEmpty)
-                      Text(meta.vehicleName, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                  ],
+          ResponsivePair.fields(
+            first: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Vehicle Registration',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              Container(width: 1, height: 36, color: AppColors.border),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Document Type', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                    const SizedBox(height: 2),
-                    Text(
-                      meta?.docTypeName ?? 'Vehicle Document',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                    ),
-                    Text(
-                      'Folder: ${previousDocument.folderName ?? "Fleet Docs"}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                    ),
-                  ],
+                const SizedBox(height: 2),
+                Text(
+                  meta?.vehicleNumber ?? 'Unknown Vehicle',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-            ],
+                if (meta?.vehicleName != null && meta!.vehicleName.isNotEmpty)
+                  Text(
+                    meta.vehicleName,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+            second: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Document Type',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  meta?.docTypeName ?? 'Vehicle Document',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  'Folder: ${previousDocument.folderName ?? "Fleet Docs"}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -570,10 +602,16 @@ class RenewVehicleDocDialog extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Icon(Icons.history_rounded, size: 16, color: AppColors.textSecondary),
-              const SizedBox(width: 6),
+              const Icon(
+                Icons.history_rounded,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
               const Text(
                 'PREVIOUS CERTIFICATE RECORD',
                 style: TextStyle(
@@ -583,10 +621,12 @@ class RenewVehicleDocDialog extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              const Spacer(),
               if (meta?.expiryDate != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: meta!.statusBadgeColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
@@ -912,13 +952,19 @@ class RenewVehicleDocDialog extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: AppConstants.paddingSmall,
+          runSpacing: AppConstants.paddingSmall,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             const Text(
               'New Validity Period',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
             ),
-            const Spacer(),
             // Quick preset button for standard cycle
             if (isPuc)
               ActionChip(
@@ -947,77 +993,79 @@ class RenewVehicleDocDialog extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            // New Issue Date Picker
-            Expanded(
-              child: Obx(
-                () => InkWell(
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: selectedIssueDate.value,
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime(2035),
-                    );
-                    if (picked != null) {
-                      selectedIssueDate.value = picked;
-                      // Auto adjust expiry if expiry is now before issue
-                      if (selectedExpiryDate.value.isBefore(picked)) {
-                        selectedExpiryDate.value = isPuc
-                            ? DateTime(picked.year, picked.month + 6, picked.day)
-                            : DateTime(picked.year + 1, picked.month, picked.day);
-                      }
-                      errorMessage.value = '';
-                    }
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'New Issue / Start Date',
-                      prefixIcon: Icon(Icons.calendar_today_outlined, size: 18),
-                    ),
-                    child: Text(
-                      AppFormatters.formatDate(selectedIssueDate.value),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                    ),
+        ResponsivePair.fields(
+          first: Obx(
+            () => InkWell(
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: selectedIssueDate.value,
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime(2035),
+                );
+                if (picked != null) {
+                  selectedIssueDate.value = picked;
+                  // Auto adjust expiry if expiry is now before issue
+                  if (selectedExpiryDate.value.isBefore(picked)) {
+                    selectedExpiryDate.value = isPuc
+                        ? DateTime(picked.year, picked.month + 6, picked.day)
+                        : DateTime(picked.year + 1, picked.month, picked.day);
+                  }
+                  errorMessage.value = '';
+                }
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: InputDecorator(
+                decoration: const InputDecoration(
+                  labelText: 'New Issue / Start Date',
+                  prefixIcon: Icon(Icons.calendar_today_outlined, size: 18),
+                ),
+                child: Text(
+                  AppFormatters.formatDate(selectedIssueDate.value),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 14),
-            // New Expiry Date Picker
-            Expanded(
-              child: Obx(
-                () => InkWell(
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: selectedExpiryDate.value,
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime(2035),
-                    );
-                    if (picked != null) {
-                      selectedExpiryDate.value = picked;
-                      errorMessage.value = '';
-                    }
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'New Expiry / Renewal Date',
-                      prefixIcon: const Icon(Icons.event_available_outlined, size: 18),
-                      helperText: prevExpiry != null ? 'Must be after ${AppFormatters.formatDate(prevExpiry)}' : null,
-                    ),
-                    child: Text(
-                      AppFormatters.formatDate(selectedExpiryDate.value),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-                    ),
+          ),
+          second: Obx(
+            () => InkWell(
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: selectedExpiryDate.value,
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime(2035),
+                );
+                if (picked != null) {
+                  selectedExpiryDate.value = picked;
+                  errorMessage.value = '';
+                }
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: 'New Expiry / Renewal Date',
+                  prefixIcon: const Icon(
+                    Icons.event_available_outlined,
+                    size: 18,
+                  ),
+                  helperText: prevExpiry != null
+                      ? 'Must be after ${AppFormatters.formatDate(prevExpiry)}'
+                      : null,
+                ),
+                child: Text(
+                  AppFormatters.formatDate(selectedExpiryDate.value),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ],
     );
@@ -1042,31 +1090,39 @@ class RenewVehicleDocDialog extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          const Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Icon(Icons.shield_outlined, size: 18, color: AppColors.primary),
-              SizedBox(width: 8),
               Text(
                 'Car Insurance Terms & Policy Details',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: RawAutocomplete<String>(
-                  textEditingController: insuranceCompanyController,
-                  focusNode: FocusNode(),
-                  optionsBuilder: (TextEditingValue textEditingValue) {
-                    if (textEditingValue.text.isEmpty) {
-                      return AppConstants.popularInsuranceProviders.take(5);
-                    }
-                    return AppConstants.popularInsuranceProviders.where((p) =>
-                        p.toLowerCase().contains(textEditingValue.text.toLowerCase()));
-                  },
-                  fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+          ResponsivePair.fields(
+            first: RawAutocomplete<String>(
+              textEditingController: insuranceCompanyController,
+              focusNode: FocusNode(),
+              optionsBuilder: (TextEditingValue textEditingValue) {
+                if (textEditingValue.text.isEmpty) {
+                  return AppConstants.popularInsuranceProviders.take(5);
+                }
+                return AppConstants.popularInsuranceProviders.where(
+                  (p) => p.toLowerCase().contains(
+                    textEditingValue.text.toLowerCase(),
+                  ),
+                );
+              },
+              fieldViewBuilder:
+                  (context, controller, focusNode, onFieldSubmitted) {
                     return TextField(
                       controller: controller,
                       focusNode: focusNode,
@@ -1078,47 +1134,48 @@ class RenewVehicleDocDialog extends StatelessWidget {
                       textInputAction: TextInputAction.next,
                     );
                   },
-                  optionsViewBuilder: (context, onSelected, options) {
-                    return Align(
-                      alignment: Alignment.topLeft,
-                      child: Material(
-                        elevation: 4,
-                        borderRadius: BorderRadius.circular(8),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxHeight: 200, maxWidth: 300),
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            shrinkWrap: true,
-                            itemCount: options.length,
-                            itemBuilder: (context, index) {
-                              final option = options.elementAt(index);
-                              return ListTile(
-                                dense: true,
-                                title: Text(option, style: const TextStyle(fontSize: 12)),
-                                onTap: () => onSelected(option),
-                              );
-                            },
-                          ),
-                        ),
+              optionsViewBuilder: (context, onSelected, options) {
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    elevation: 4,
+                    borderRadius: BorderRadius.circular(8),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxHeight: 200,
+                        maxWidth: 300,
                       ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: TextField(
-                  controller: premiumController,
-                  decoration: const InputDecoration(
-                    labelText: 'Renewal Premium (₹)',
-                    hintText: 'e.g. 42500',
-                    prefixIcon: Icon(Icons.currency_rupee, size: 18),
+                      child: ListView.builder(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        itemCount: options.length,
+                        itemBuilder: (context, index) {
+                          final option = options.elementAt(index);
+                          return ListTile(
+                            dense: true,
+                            title: Text(
+                              option,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            onTap: () => onSelected(option),
+                          );
+                        },
+                      ),
+                    ),
                   ),
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.next,
-                ),
+                );
+              },
+            ),
+            second: TextField(
+              controller: premiumController,
+              decoration: const InputDecoration(
+                labelText: 'Renewal Premium (₹)',
+                hintText: 'e.g. 42500',
+                prefixIcon: Icon(Icons.currency_rupee, size: 18),
               ),
-            ],
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+            ),
           ),
           const SizedBox(height: 12),
 
@@ -1126,24 +1183,36 @@ class RenewVehicleDocDialog extends StatelessWidget {
           Obx(() {
             return Column(
               children: [
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: isBundledTpActive.value,
-                  onChanged: (val) {
-                    isBundledTpActive.value = val ?? false;
-                    if (isBundledTpActive.value && selectedTpExpiry.value == null) {
-                      selectedTpExpiry.value = DateTime.now().add(const Duration(days: 365 * 3));
-                    }
-                  },
-                  title: const Text(
-                    'Retain 3/5-Year Bundled Third-Party (TP) Cover',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                Material(
+                  type: MaterialType.transparency,
+                  child: CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: isBundledTpActive.value,
+                    onChanged: (val) {
+                      isBundledTpActive.value = val ?? false;
+                      if (isBundledTpActive.value &&
+                          selectedTpExpiry.value == null) {
+                        selectedTpExpiry.value = DateTime.now().add(
+                          const Duration(days: 365 * 3),
+                        );
+                      }
+                    },
+                    title: const Text(
+                      'Retain 3/5-Year Bundled Third-Party (TP) Cover',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'For new vehicle policies where TP liability remains valid for 3 or 5 years',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    controlAffinity: ListTileControlAffinity.leading,
                   ),
-                  subtitle: const Text(
-                    'For new vehicle policies where TP liability remains valid for 3 or 5 years',
-                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
                 ),
                 if (isBundledTpActive.value)
                   Padding(

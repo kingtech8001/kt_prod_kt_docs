@@ -42,6 +42,13 @@ class ApplianceDetailController extends GetxController {
   // History & Lineage
   final historyDocs = <DocumentModel>[].obs;
 
+  /// Separate Extended Warranty / AMC / Renewal bills linked to this Main Bill
+  List<DocumentModel> get extendedWarrantyBills {
+    final mainDoc = document.value;
+    if (mainDoc == null) return [];
+    return historyDocs.where((d) => d.id != mainDoc.id).toList();
+  }
+
   bool get canEdit {
     try {
       return AuthService.to.canEdit;
@@ -261,7 +268,7 @@ class ApplianceDetailController extends GetxController {
             required fileName,
             newDescription,
           }) async {
-            final created = await _dataset.renewApplianceWarranty(
+            await _dataset.renewApplianceWarranty(
               previousDocument: previousDocument,
               newWarranty: newWarranty,
               newTitle: newTitle,
@@ -269,7 +276,44 @@ class ApplianceDetailController extends GetxController {
               fileName: fileName,
               newDescription: newDescription,
             );
-            _populateFromDocument(created);
+
+            // Keep the Main Bill active and update its local warranty metadata
+            final nextCount =
+                (previousDocument.applianceWarranty?.renewalCount ?? 0) + 1;
+            final prevExtra = Map<String, dynamic>.from(
+              previousDocument.extraAttributes,
+            );
+            prevExtra['renewal_count'] = nextCount;
+            prevExtra['has_extended_warranty_bill'] = true;
+
+            final updatedItems = previousDocument.applianceWarranty?.items
+                .map(
+                  (item) => item.copyWith(
+                    extendedWarrantyUpto:
+                        newWarranty.extendedWarrantyUpto ??
+                        item.extendedWarrantyUpto,
+                    warrantyType: newWarranty.warrantyType,
+                    policyNumber: newWarranty.policyNumber ?? item.policyNumber,
+                    amcProvider: newWarranty.amcProvider ?? item.amcProvider,
+                  ),
+                )
+                .toList();
+
+            final updatedMainDoc = previousDocument.copyWith(
+              status: 'active',
+              extraAttributes: prevExtra,
+              applianceWarranty: previousDocument.applianceWarranty?.copyWith(
+                items: updatedItems,
+                warrantyType: newWarranty.warrantyType,
+                extendedWarrantyUpto: newWarranty.extendedWarrantyUpto,
+                policyNumber: newWarranty.policyNumber,
+                amcProvider: newWarranty.amcProvider,
+                renewalAmount: newWarranty.renewalAmount,
+                renewalNotes: newWarranty.renewalNotes,
+                renewalCount: nextCount,
+              ),
+            );
+            _populateFromDocument(updatedMainDoc);
           },
     );
 

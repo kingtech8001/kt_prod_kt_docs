@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:kt_prod_kt_docs/app/data/services/auth_service.dart';
 import 'package:kt_prod_kt_docs/app/routes/app_routes.dart';
 import 'package:kt_prod_kt_docs/core/values/app_colors.dart';
+import 'package:kt_prod_kt_docs/core/values/app_constants.dart';
 
 class WebHeader extends StatelessWidget {
   final String title;
@@ -22,11 +23,13 @@ class WebHeader extends StatelessWidget {
     this.showDrawerButton = false,
   });
 
-  Widget _buildDemoBadge() {
+  Widget _buildDemoBadge({bool compact = false}) {
     return Obx(() {
       if (!AuthService.to.isDemoMode.value) return const SizedBox.shrink();
       return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 10),
+        margin: compact
+            ? const EdgeInsets.only(top: AppConstants.paddingSmall)
+            : const EdgeInsets.symmetric(horizontal: 10),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: AppColors.warningLight,
@@ -38,13 +41,15 @@ class WebHeader extends StatelessWidget {
           children: [
             Icon(Icons.visibility_rounded, size: 14, color: AppColors.warning),
             SizedBox(width: 5),
-            Text(
-              'DEMO MODE (STATIC)',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.warning,
-                letterSpacing: 0.5,
+            Flexible(
+              child: Text(
+                AppConstants.demoModeLabel,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.warning,
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
           ],
@@ -56,7 +61,7 @@ class WebHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final isCompact = width < 768;
+    final isCompact = width <= AppConstants.desktopBreakpoint;
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -169,22 +174,13 @@ class WebHeader extends StatelessWidget {
               const SizedBox(width: 6),
             ],
             Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  _buildDemoBadge(),
-                ],
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
             ElevatedButton.icon(
@@ -197,16 +193,16 @@ class WebHeader extends StatelessWidget {
             ),
           ],
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: _buildDemoBadge(compact: true),
+        ),
         if (customActions != null && customActions!.isNotEmpty) ...[
           const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: customActions!
-                  .expand((w) => [w, const SizedBox(width: 8)])
-                  .take(customActions!.length * 2 - 1)
-                  .toList(),
-            ),
+          Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            children: customActions!,
           ),
         ],
         if (onSearch != null) ...[

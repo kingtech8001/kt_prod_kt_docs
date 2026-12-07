@@ -152,10 +152,11 @@ class ApplianceVaultDataset {
       var list = DemoDataService.getAllDocuments()
           .where(
             (d) =>
-                d.categoryId == 'cat-3' ||
-                d.categoryId == 'cat-appliance' ||
-                d.categoryCode == 'appliance_warranty' ||
-                d.applianceWarranty != null,
+                (d.categoryId == 'cat-3' ||
+                    d.categoryId == 'cat-appliance' ||
+                    d.categoryCode == 'appliance_warranty' ||
+                    d.applianceWarranty != null) &&
+                d.extraAttributes['is_extended_warranty_bill'] != true,
           )
           .toList();
 
@@ -186,7 +187,7 @@ class ApplianceVaultDataset {
           warrantyStatus != 'all') {
         final now = DateTime.now();
         list = list.where((d) {
-          final wDate = d.applianceWarranty?.warrantyValidUpto;
+          final wDate = d.applianceWarranty?.effectiveValidUpto;
           if (wDate == null) return warrantyStatus == 'no_warranty';
           if (warrantyStatus == 'expired') return wDate.isBefore(now);
           if (warrantyStatus == 'expiring_soon') {
@@ -223,7 +224,7 @@ class ApplianceVaultDataset {
       final now = DateTime.now();
 
       for (final d in list) {
-        final wDate = d.applianceWarranty?.warrantyValidUpto;
+        final wDate = d.applianceWarranty?.effectiveValidUpto;
         if (wDate != null) {
           if (wDate.isBefore(now)) {
             expiredCount++;
@@ -271,13 +272,19 @@ class ApplianceVaultDataset {
             document_favorites(document_id, user_id)
           ''')
           .eq('category_id', categoryId)
-          .isFilter('deleted_at', null);
+          .isFilter('deleted_at', null)
+          .or(
+            'extra_attributes->>is_extended_warranty_bill.is.null,extra_attributes->>is_extended_warranty_bill.neq.true',
+          );
 
       var countQuery = _client
           .from('documents')
           .select('id')
           .eq('category_id', categoryId)
-          .isFilter('deleted_at', null);
+          .isFilter('deleted_at', null)
+          .or(
+            'extra_attributes->>is_extended_warranty_bill.is.null,extra_attributes->>is_extended_warranty_bill.neq.true',
+          );
 
       // 1. Brand filtering via metadata document IDs
       if (brand != null && brand.isNotEmpty && brand != 'All Brands') {
@@ -376,8 +383,14 @@ class ApplianceVaultDataset {
           .map((json) => DocumentModel.fromJson(json as Map<String, dynamic>))
           .toList();
 
-      // Ensure applianceWarranty is present
-      list = list.where((d) => d.applianceWarranty != null).toList();
+      // Ensure applianceWarranty is present and exclude child extended warranty bills
+      list = list
+          .where(
+            (d) =>
+                d.applianceWarranty != null &&
+                d.extraAttributes['is_extended_warranty_bill'] != true,
+          )
+          .toList();
 
       // 6. Fetch exact count of matching records
       final countRes = await countQuery.count(CountOption.exact);
@@ -387,23 +400,39 @@ class ApplianceVaultDataset {
       final summaryRes = await _client
           .from('appliance_warranty_metadata')
           .select(
-            'warranty_valid_upto, warranty_status, warranty_period_months',
+            'document_id, warranty_valid_upto, extended_warranty_upto, warranty_status, warranty_period_months',
           );
 
-      int totalAppliances = (summaryRes as List).length;
+      final childExtRows = await _client
+          .from('documents')
+          .select('id')
+          .eq('category_id', categoryId)
+          .isFilter('deleted_at', null)
+          .eq('extra_attributes->>is_extended_warranty_bill', 'true');
+      final childExtIds = (childExtRows as List)
+          .map((r) => r['id'] as String?)
+          .whereType<String>()
+          .toSet();
+
+      final primaryRows = (summaryRes as List)
+          .where((raw) => !childExtIds.contains(raw['document_id']))
+          .toList();
+      final int totalAppliances = primaryRows.length;
       int activeCount = 0;
       int expiringCount = 0;
       int expiredCount = 0;
 
       final now = DateTime.now();
-      for (final raw in summaryRes) {
+      for (final raw in primaryRows) {
         final status = raw['warranty_status'] as String? ?? 'active';
         final period = (raw['warranty_period_months'] as num?)?.toInt() ?? 12;
         final hasWarranty = status != 'no_warranty' && period > 0;
 
         if (!hasWarranty) continue;
 
-        final validUptoStr = raw['warranty_valid_upto'] as String?;
+        final validUptoStr =
+            (raw['extended_warranty_upto'] ?? raw['warranty_valid_upto'])
+                as String?;
         if (validUptoStr != null) {
           final validDate = DateTime.tryParse(validUptoStr);
           if (validDate != null) {
@@ -641,6 +670,8 @@ class ApplianceVaultDataset {
 
       final extraAttrs = <String, dynamic>{
         'storage_provider': 'supabase',
+        'is_extended_warranty_bill': true,
+        'parent_document_id': previousDocument.id,
         'previous_document_id': previousDocument.id,
         'renewal_count': nextRenewalCount,
         'warranty_type': newWarranty.warrantyType,
@@ -718,15 +749,66 @@ class ApplianceVaultDataset {
         await _client.from('appliance_warranty_metadata').insert(cleanMap);
       }
 
-      // 4. Archive previous document
+      // 4. Keep main bill active and update its extended warranty metadata
       final prevExtra = Map<String, dynamic>.from(
         previousDocument.extraAttributes,
       );
-      prevExtra['archived_reason'] = 'renewed';
+      prevExtra['renewal_count'] = nextRenewalCount;
+      prevExtra['has_extended_warranty_bill'] = true;
       await _client
           .from('documents')
-          .update({'status': 'archived', 'extra_attributes': prevExtra})
+          .update({'status': 'active', 'extra_attributes': prevExtra})
           .eq('id', previousDocument.id);
+
+      final prevWarranty = previousDocument.applianceWarranty;
+      if (prevWarranty != null) {
+        final updatedItems = prevWarranty.items
+            .map(
+              (item) => item.copyWith(
+                extendedWarrantyUpto:
+                    newWarranty.extendedWarrantyUpto ??
+                    item.extendedWarrantyUpto,
+                warrantyType: newWarranty.warrantyType,
+                policyNumber: newWarranty.policyNumber ?? item.policyNumber,
+                amcProvider: newWarranty.amcProvider ?? item.amcProvider,
+              ),
+            )
+            .toList();
+
+        final updatedMainPayload =
+            prevWarranty
+                .copyWith(
+                  items: updatedItems,
+                  warrantyType: newWarranty.warrantyType,
+                  extendedWarrantyUpto: newWarranty.extendedWarrantyUpto,
+                  policyNumber: newWarranty.policyNumber,
+                  amcProvider: newWarranty.amcProvider,
+                  renewalAmount: newWarranty.renewalAmount,
+                  renewalNotes: newWarranty.renewalNotes,
+                  renewalCount: nextRenewalCount,
+                )
+                .toJson(forSupabaseTable: true)
+              ..remove('id')
+              ..remove('document_id');
+
+        try {
+          await _client
+              .from('appliance_warranty_metadata')
+              .update(updatedMainPayload)
+              .eq('document_id', previousDocument.id);
+        } catch (err) {
+          AppLogger.warning(
+            'APPLIANCE_DATASET',
+            'Main bill metadata update fallback without items: $err',
+          );
+          final cleanMainMap = Map<String, dynamic>.from(updatedMainPayload)
+            ..remove('items');
+          await _client
+              .from('appliance_warranty_metadata')
+              .update(cleanMainMap)
+              .eq('document_id', previousDocument.id);
+        }
+      }
 
       // 5. Activity log
       await _client.from('document_activity_logs').insert({
@@ -793,22 +875,38 @@ class ApplianceVaultDataset {
     );
 
     try {
-      var metaQuery = _client
-          .from('appliance_warranty_metadata')
-          .select('document_id');
+      final ids = <String>{documentId};
 
-      if (serialNumber != null && serialNumber.isNotEmpty) {
-        metaQuery = metaQuery.eq('serial_number', serialNumber);
-      } else if (invoiceNumber != null && invoiceNumber.isNotEmpty) {
-        metaQuery = metaQuery.eq('invoice_number', invoiceNumber);
+      // 1. Match by serial number or invoice number if present
+      if ((serialNumber != null && serialNumber.isNotEmpty) ||
+          (invoiceNumber != null && invoiceNumber.isNotEmpty)) {
+        var metaQuery = _client
+            .from('appliance_warranty_metadata')
+            .select('document_id');
+        if (serialNumber != null && serialNumber.isNotEmpty) {
+          metaQuery = metaQuery.eq('serial_number', serialNumber);
+        } else if (invoiceNumber != null && invoiceNumber.isNotEmpty) {
+          metaQuery = metaQuery.eq('invoice_number', invoiceNumber);
+        }
+        final metaRows = await metaQuery;
+        for (final r in (metaRows as List)) {
+          final id = r['document_id'] as String?;
+          if (id != null) ids.add(id);
+        }
       }
 
-      final metaRows = await metaQuery;
-      final ids = (metaRows as List)
-          .map((r) => r['document_id'] as String?)
-          .whereType<String>()
-          .toSet();
-      ids.add(documentId);
+      // 2. Match explicitly linked child extended warranty / renewal bills
+      final linkedDocRows = await _client
+          .from('documents')
+          .select('id')
+          .isFilter('deleted_at', null)
+          .or(
+            'extra_attributes->>parent_document_id.eq.$documentId,extra_attributes->>previous_document_id.eq.$documentId',
+          );
+      for (final r in (linkedDocRows as List)) {
+        final id = r['id'] as String?;
+        if (id != null) ids.add(id);
+      }
 
       final response = await _client
           .from('documents')

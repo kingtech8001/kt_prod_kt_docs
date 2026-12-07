@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:kt_prod_kt_docs/app/data/models/appliance_warranty_model.dart';
 import 'package:kt_prod_kt_docs/app/data/models/document_model.dart';
+import 'package:kt_prod_kt_docs/app/widgets/responsive_pair.dart';
 import 'package:kt_prod_kt_docs/app/widgets/web_dropzone.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_dialog.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_formatters.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_logger.dart';
 import 'package:kt_prod_kt_docs/core/utils/platform_file_compat.dart';
 import 'package:kt_prod_kt_docs/core/values/app_colors.dart';
+import 'package:kt_prod_kt_docs/core/values/app_constants.dart';
 
 /// Callback typedef for renewing appliance warranty or logging AMC / extended warranty
 typedef ApplianceWarrantyRenewCallback =
@@ -124,10 +126,12 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
     }
 
     return Dialog(
+      insetPadding: AppDialog.responsiveInsets(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680, maxHeight: 850),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. Header
             Container(
@@ -245,14 +249,16 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: AppConstants.paddingSmall,
+                            runSpacing: AppConstants.paddingSmall,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               const Icon(
                                 Icons.shield_outlined,
                                 size: 16,
                                 color: AppColors.primary,
                               ),
-                              const SizedBox(width: 8),
                               const Text(
                                 'CURRENT APPLIANCE DETAILS',
                                 style: TextStyle(
@@ -262,7 +268,6 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
                                   letterSpacing: 0.5,
                                 ),
                               ),
-                              const Spacer(),
                               Text(
                                 'Invoice #${w?.invoiceNumber ?? previousDocument.documentNumber ?? "N/A"}',
                                 style: const TextStyle(
@@ -274,43 +279,28 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
                             ],
                           ),
                           const Divider(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildInfoItem(
-                                  'Product Name',
-                                  productName,
-                                ),
-                              ),
-                              Expanded(
-                                child: _buildInfoItem(
-                                  'Brand & Model',
-                                  '$brand • ${modelNumber.isNotEmpty ? modelNumber : "N/A"}',
-                                ),
-                              ),
-                            ],
+                          ResponsivePair.fields(
+                            first: _buildInfoItem('Product Name', productName),
+                            second: _buildInfoItem(
+                              'Brand & Model',
+                              '$brand • ${modelNumber.isNotEmpty ? modelNumber : "N/A"}',
+                            ),
                           ),
                           const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildInfoItem(
-                                  'Serial Number',
-                                  serialNumber.isNotEmpty
-                                      ? serialNumber
-                                      : 'Not recorded',
-                                ),
-                              ),
-                              Expanded(
-                                child: _buildInfoItem(
-                                  'Previous Warranty Until',
-                                  prevExpiry != null
-                                      ? AppFormatters.formatDate(prevExpiry)
-                                      : 'Lifetime / No Expiry',
-                                  isHighlighted: true,
-                                ),
-                              ),
-                            ],
+                          ResponsivePair.fields(
+                            first: _buildInfoItem(
+                              'Serial Number',
+                              serialNumber.isNotEmpty
+                                  ? serialNumber
+                                  : 'Not recorded',
+                            ),
+                            second: _buildInfoItem(
+                              'Previous Warranty Until',
+                              prevExpiry != null
+                                  ? AppFormatters.formatDate(prevExpiry)
+                                  : 'Lifetime / No Expiry',
+                              isHighlighted: true,
+                            ),
                           ),
                         ],
                       ),
@@ -526,8 +516,10 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Wrap(
+                            spacing: AppConstants.paddingSmall,
+                            runSpacing: AppConstants.paddingSmall,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               const Text(
                                 'Extended Warranty / AMC Valid Until',
@@ -585,14 +577,16 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(color: AppColors.border),
                               ),
-                              child: Row(
+                              child: Wrap(
+                                spacing: AppConstants.paddingSmall,
+                                runSpacing: AppConstants.paddingSmall,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   const Icon(
                                     Icons.event_available_outlined,
                                     size: 18,
                                     color: AppColors.primary,
                                   ),
-                                  const SizedBox(width: 10),
                                   Text(
                                     AppFormatters.formatDate(
                                       selectedExpiryDate.value,
@@ -603,7 +597,6 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
                                       color: AppColors.textPrimary,
                                     ),
                                   ),
-                                  const Spacer(),
                                   const Text(
                                     'Change Date',
                                     style: TextStyle(
@@ -623,159 +616,144 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     // Section 4: Provider, Policy / Contract # & Cost
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'AMC / Warranty Provider',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              TextField(
-                                controller: providerController,
-                                decoration: InputDecoration(
-                                  hintText: 'e.g. Samsung Care+, Urban Company',
-                                  filled: true,
-                                  fillColor: AppColors.surface,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 12,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.border,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                    ResponsivePair.fields(
+                      first: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'AMC / Warranty Provider',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Policy / Contract Number',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: providerController,
+                            decoration: InputDecoration(
+                              hintText: 'e.g. Samsung Care+, Urban Company',
+                              filled: true,
+                              fillColor: AppColors.surface,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.border,
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              TextField(
-                                controller: policyNumberController,
-                                decoration: InputDecoration(
-                                  hintText: 'e.g. AMC-2026-99128',
-                                  filled: true,
-                                  fillColor: AppColors.surface,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 12,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.border,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                      second: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Policy / Contract Number',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: policyNumberController,
+                            decoration: InputDecoration(
+                              hintText: 'e.g. AMC-2026-99128',
+                              filled: true,
+                              fillColor: AppColors.surface,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.border,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
 
                     const SizedBox(height: 14),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Renewal Amount / Premium (₹)',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              TextField(
-                                controller: renewalCostController,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                decoration: InputDecoration(
-                                  hintText: 'e.g. 4500',
-                                  prefixText: '₹ ',
-                                  filled: true,
-                                  fillColor: AppColors.surface,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 12,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.border,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                    ResponsivePair.fields(
+                      first: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Renewal Amount / Premium (₹)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Document Title',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textSecondary,
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: renewalCostController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'e.g. 4500',
+                              prefixText: '₹ ',
+                              filled: true,
+                              fillColor: AppColors.surface,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.border,
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              TextField(
-                                controller: titleController,
-                                decoration: InputDecoration(
-                                  hintText: 'Document title',
-                                  filled: true,
-                                  fillColor: AppColors.surface,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 12,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.border,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                      second: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Document Title',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          TextField(
+                            controller: titleController,
+                            decoration: InputDecoration(
+                              hintText: 'Document title',
+                              filled: true,
+                              fillColor: AppColors.surface,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.border,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
 
                     const SizedBox(height: 14),
@@ -826,14 +804,15 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
                   bottom: Radius.circular(16),
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              child: Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                alignment: WrapAlignment.end,
                 children: [
                   OutlinedButton(
                     onPressed: () => Get.back(result: false),
                     child: const Text('Cancel'),
                   ),
-                  const SizedBox(width: 12),
                   Obx(() {
                     return ElevatedButton.icon(
                       onPressed: isSubmitting.value
@@ -1059,12 +1038,14 @@ class RenewApplianceWarrantyDialog extends StatelessWidget {
               color: isSelected ? AppColors.primary : AppColors.textSecondary,
             ),
             const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? AppColors.primary : AppColors.textPrimary,
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                ),
               ),
             ),
           ],

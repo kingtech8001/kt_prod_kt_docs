@@ -6,10 +6,12 @@ import 'package:kt_prod_kt_docs/app/routes/app_routes.dart';
 import 'package:kt_prod_kt_docs/app/widgets/app_shimmer.dart';
 import 'package:kt_prod_kt_docs/app/widgets/google_drive_logo.dart';
 import 'package:kt_prod_kt_docs/app/widgets/metric_card.dart';
+import 'package:kt_prod_kt_docs/app/widgets/responsive_pair.dart';
 import 'package:kt_prod_kt_docs/app/widgets/status_badge.dart';
 import 'package:kt_prod_kt_docs/app/widgets/web_scaffold.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_formatters.dart';
 import 'package:kt_prod_kt_docs/core/values/app_colors.dart';
+import 'package:kt_prod_kt_docs/core/values/app_constants.dart';
 
 class PersonalDocsView extends GetView<PersonalDocsController> {
   const PersonalDocsView({super.key});
@@ -310,6 +312,9 @@ class PersonalDocsView extends GetView<PersonalDocsController> {
 
   Widget _buildDocTypeDropdown() {
     return Container(
+      constraints: const BoxConstraints(
+        maxWidth: AppConstants.filterControlMaxWidth,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -318,19 +323,25 @@ class PersonalDocsView extends GetView<PersonalDocsController> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          isExpanded: true,
           value: controller.selectedDocType.value,
           items: [
             const DropdownMenuItem(
               value: 'All Document Types',
               child: Text(
                 'All Document Types',
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 13),
               ),
             ),
             ...controller.dynamicDocTypes.map(
               (type) => DropdownMenuItem(
                 value: type,
-                child: Text(type, style: const TextStyle(fontSize: 13)),
+                child: Text(
+                  type,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13),
+                ),
               ),
             ),
           ],
@@ -465,15 +476,12 @@ class PersonalDocsView extends GetView<PersonalDocsController> {
           maxCrossAxisExtent: 420,
           crossAxisSpacing: 16,
           mainAxisSpacing: 16,
-          mainAxisExtent: 260,
+          mainAxisExtent: AppConstants.personalDocumentCardHeight,
         ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final doc = controller.personalDocuments[index];
-            return _buildPersonalDocCard(doc);
-          },
-          childCount: controller.personalDocuments.length,
-        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final doc = controller.personalDocuments[index];
+          return _buildPersonalDocCard(doc);
+        }, childCount: controller.personalDocuments.length),
       ),
     );
   }
@@ -688,8 +696,10 @@ class PersonalDocsView extends GetView<PersonalDocsController> {
                     ),
 
                     // Dates & Status Badges
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: AppConstants.paddingSmall,
+                      runSpacing: AppConstants.paddingSmall,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (meta?.expiryDate != null)
                           StatusBadge(
@@ -726,12 +736,16 @@ class PersonalDocsView extends GetView<PersonalDocsController> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: const BoxDecoration(
                 color: AppColors.background,
-                borderRadius:
-                    BorderRadius.vertical(bottom: Radius.circular(12)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(12),
+                ),
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              child: Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                alignment: WrapAlignment.spaceAround,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   IconButton(
                     icon: const Icon(Icons.visibility_outlined, size: 16),
@@ -809,147 +823,173 @@ class PersonalDocsView extends GetView<PersonalDocsController> {
           border: Border.all(color: AppColors.border),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: doc.isGoogleAttachment
-                    ? const Color(0xFFF0FDF4)
-                    : (doc.isPdf
-                        ? AppColors.error.withValues(alpha: 0.1)
-                        : AppColors.primarySurface),
-                borderRadius: BorderRadius.circular(8),
-                border: doc.isGoogleAttachment
-                    ? Border.all(color: const Color(0xFF86EFAC), width: 1)
-                    : null,
+        child: ResponsivePair(
+          first: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: doc.isGoogleAttachment
+                      ? const Color(0xFFF0FDF4)
+                      : (doc.isPdf
+                            ? AppColors.error.withValues(alpha: 0.1)
+                            : AppColors.primarySurface),
+                  borderRadius: BorderRadius.circular(8),
+                  border: doc.isGoogleAttachment
+                      ? Border.all(color: const Color(0xFF86EFAC), width: 1)
+                      : null,
+                ),
+                child: doc.isGoogleAttachment
+                    ? const GoogleDriveLogo(size: 22)
+                    : Icon(
+                        doc.isPdf ? Icons.picture_as_pdf : Icons.badge_outlined,
+                        color: doc.isPdf ? AppColors.error : AppColors.primary,
+                        size: 22,
+                      ),
               ),
-              child: doc.isGoogleAttachment
-                  ? const GoogleDriveLogo(size: 22)
-                  : Icon(
-                      doc.isPdf ? Icons.picture_as_pdf : Icons.badge_outlined,
-                      color: doc.isPdf ? AppColors.error : AppColors.primary,
-                      size: 22,
-                    ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: InkWell(
-                onTap: () async {
+              const SizedBox(width: 14),
+              Expanded(
+                child: InkWell(
+                  onTap: () async {
+                    await Get.toNamed(
+                      AppRoutes.PERSONAL_DOC_DETAIL,
+                      arguments: doc,
+                    );
+                    controller.loadPersonalDocuments(resetPage: true);
+                  },
+                  borderRadius: BorderRadius.circular(6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (doc.isGoogleAttachment) ...[
+                            const GoogleDriveLogo(size: 16),
+                            const SizedBox(width: 6),
+                          ],
+                          Expanded(
+                            child: Text(
+                              doc.title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                                color: AppColors.primary,
+                                decoration: TextDecoration.underline,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (doc.isGoogleAttachment) ...[
+                            const SizedBox(width: 6),
+                            const GoogleDriveBadge(compact: true),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${meta?.personName ?? "Unknown"} • ${meta?.docTypeName ?? doc.subCategory}${meta?.idNumber != null ? " • ID: ${meta!.idNumber}" : ""}${insCompany != null && insCompany.isNotEmpty ? " • $insCompany" : ""}${sumInsured != null ? " • ₹${AppFormatters.formatCurrency(sumInsured)}" : ""} • ${AppFormatters.formatFileSize(doc.fileSize)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          second: Wrap(
+            spacing: AppConstants.paddingSmall,
+            runSpacing: AppConstants.paddingSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (meta?.expiryDate != null)
+                StatusBadge(
+                  label: meta!.isExpired
+                      ? 'EXPIRED'
+                      : 'Exp: ${AppFormatters.formatDate(meta.expiryDate!)}',
+                  type: meta.isExpired
+                      ? StatusBadgeType.error
+                      : meta.isExpiringSoon
+                      ? StatusBadgeType.warning
+                      : StatusBadgeType.success,
+                )
+              else
+                const StatusBadge(
+                  label: 'NO EXPIRY',
+                  type: StatusBadgeType.success,
+                ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: Icon(
+                  doc.isFavorite ? Icons.star : Icons.star_border,
+                  color: doc.isFavorite
+                      ? AppColors.starFilled
+                      : AppColors.textMuted,
+                  size: 20,
+                ),
+                onPressed: () => controller.toggleFavorite(doc),
+                tooltip: 'Favorite',
+              ),
+              IconButton(
+                icon: const Icon(
+                  Icons.info_outline_rounded,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
+                onPressed: () async {
                   await Get.toNamed(
                     AppRoutes.PERSONAL_DOC_DETAIL,
                     arguments: doc,
                   );
                   controller.loadPersonalDocuments(resetPage: true);
                 },
-                borderRadius: BorderRadius.circular(6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        if (doc.isGoogleAttachment) ...[
-                          const GoogleDriveLogo(size: 16),
-                          const SizedBox(width: 6),
-                        ],
-                        Expanded(
-                          child: Text(
-                            doc.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                              color: AppColors.primary,
-                              decoration: TextDecoration.underline,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (doc.isGoogleAttachment) ...[
-                          const SizedBox(width: 6),
-                          const GoogleDriveBadge(compact: true),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${meta?.personName ?? "Unknown"} • ${meta?.docTypeName ?? doc.subCategory}${meta?.idNumber != null ? " • ID: ${meta!.idNumber}" : ""}${insCompany != null && insCompany.isNotEmpty ? " • $insCompany" : ""}${sumInsured != null ? " • ₹${AppFormatters.formatCurrency(sumInsured)}" : ""} • ${AppFormatters.formatFileSize(doc.fileSize)}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+                tooltip: 'View Details',
               ),
-            ),
-            if (meta?.expiryDate != null)
-              StatusBadge(
-                label: meta!.isExpired
-                    ? 'EXPIRED'
-                    : 'Exp: ${AppFormatters.formatDate(meta.expiryDate!)}',
-                type: meta.isExpired
-                    ? StatusBadgeType.error
-                    : meta.isExpiringSoon
-                        ? StatusBadgeType.warning
-                        : StatusBadgeType.success,
-              )
-            else
-              const StatusBadge(
-                label: 'NO EXPIRY',
-                type: StatusBadgeType.success,
-              ),
-            const SizedBox(width: 8),
-            IconButton(
-              icon: Icon(
-                doc.isFavorite ? Icons.star : Icons.star_border,
-                color:
-                    doc.isFavorite ? AppColors.starFilled : AppColors.textMuted,
-                size: 20,
-              ),
-              onPressed: () => controller.toggleFavorite(doc),
-              tooltip: 'Favorite',
-            ),
-            IconButton(
-              icon: const Icon(Icons.info_outline_rounded, size: 20, color: AppColors.primary),
-              onPressed: () async {
-                await Get.toNamed(AppRoutes.PERSONAL_DOC_DETAIL, arguments: doc);
-                controller.loadPersonalDocuments(resetPage: true);
-              },
-              tooltip: 'View Details',
-            ),
-            IconButton(
-              icon: const Icon(Icons.visibility_outlined, size: 20),
-              onPressed: () => controller.previewDocument(doc),
-              tooltip: 'Preview',
-            ),
-            IconButton(
-              icon: const Icon(Icons.download_outlined, size: 20),
-              onPressed: () => controller.downloadDocument(doc),
-              tooltip: 'Download',
-            ),
-            if (controller.canEdit)
               IconButton(
-                icon: const Icon(Icons.post_add_rounded, size: 20, color: AppColors.primary),
-                onPressed: () => controller.openRenewDocumentDialog(doc),
-                tooltip: 'Re-upload / Upload New Version',
+                icon: const Icon(Icons.visibility_outlined, size: 20),
+                onPressed: () => controller.previewDocument(doc),
+                tooltip: 'Preview',
               ),
-            IconButton(
-              icon: const Icon(Icons.history_rounded, size: 20, color: AppColors.textSecondary),
-              onPressed: () => controller.openRenewalHistoryDialog(doc),
-              tooltip: 'Version & History',
-            ),
-            if (controller.canDelete)
+              IconButton(
+                icon: const Icon(Icons.download_outlined, size: 20),
+                onPressed: () => controller.downloadDocument(doc),
+                tooltip: 'Download',
+              ),
+              if (controller.canEdit)
+                IconButton(
+                  icon: const Icon(
+                    Icons.post_add_rounded,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  onPressed: () => controller.openRenewDocumentDialog(doc),
+                  tooltip: 'Re-upload / Upload New Version',
+                ),
               IconButton(
                 icon: const Icon(
-                  Icons.delete_outline,
+                  Icons.history_rounded,
                   size: 20,
-                  color: AppColors.error,
+                  color: AppColors.textSecondary,
                 ),
-                onPressed: () => controller.confirmMoveToTrash(doc),
-                tooltip: 'Move to Trash',
+                onPressed: () => controller.openRenewalHistoryDialog(doc),
+                tooltip: 'Version & History',
               ),
-          ],
+              if (controller.canDelete)
+                IconButton(
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: AppColors.error,
+                  ),
+                  onPressed: () => controller.confirmMoveToTrash(doc),
+                  tooltip: 'Move to Trash',
+                ),
+            ],
+          ),
         ),
       ),
     );

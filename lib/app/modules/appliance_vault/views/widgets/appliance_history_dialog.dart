@@ -7,6 +7,7 @@ import 'package:kt_prod_kt_docs/app/widgets/status_badge.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_dialog.dart';
 import 'package:kt_prod_kt_docs/core/utils/app_formatters.dart';
 import 'package:kt_prod_kt_docs/core/values/app_colors.dart';
+import 'package:kt_prod_kt_docs/core/values/app_constants.dart';
 
 class ApplianceHistoryDialog extends StatelessWidget {
   final DocumentModel document;
@@ -50,18 +51,22 @@ class ApplianceHistoryDialog extends StatelessWidget {
     final isLoading = true.obs;
     final historyDocs = <DocumentModel>[].obs;
 
-    loadHistory().then((docs) {
-      historyDocs.assignAll(docs);
-      isLoading.value = false;
-    }).catchError((_) {
-      isLoading.value = false;
-    });
+    loadHistory()
+        .then((docs) {
+          historyDocs.assignAll(docs);
+          isLoading.value = false;
+        })
+        .catchError((_) {
+          isLoading.value = false;
+        });
 
     return Dialog(
+      insetPadding: AppDialog.responsiveInsets(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640, maxHeight: 780),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header
             Container(
@@ -228,10 +233,14 @@ class ApplianceHistoryDialog extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.border)),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(16)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(16),
+                ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Wrap(
+                spacing: AppConstants.paddingSmall,
+                runSpacing: AppConstants.paddingSmall,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Obx(() {
                     return Text(
@@ -335,10 +344,16 @@ class ApplianceHistoryDialog extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: badgeColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(4),
@@ -354,9 +369,11 @@ class ApplianceHistoryDialog extends StatelessWidget {
                         ),
                       ),
                       if (isCurrent) ...[
-                        const SizedBox(width: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(4),
@@ -371,7 +388,6 @@ class ApplianceHistoryDialog extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const Spacer(),
                       StatusBadge(
                         label: isLifetime
                             ? 'LIFETIME'
@@ -394,14 +410,20 @@ class ApplianceHistoryDialog extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (warranty?.amcProvider != null && warranty!.amcProvider!.isNotEmpty) ...[
+                      if (warranty?.amcProvider != null &&
+                          warranty!.amcProvider!.isNotEmpty) ...[
                         Text(
                           'Provider: ${warranty.amcProvider}',
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                        const SizedBox(width: 12),
                       ],
                       Text(
                         'Invoice / Ref: ${warranty?.policyNumber ?? warranty?.invoiceNumber ?? doc.documentNumber ?? "N/A"}',
@@ -410,7 +432,10 @@ class ApplianceHistoryDialog extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         isLifetime
@@ -421,14 +446,20 @@ class ApplianceHistoryDialog extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: isExpired ? AppColors.error : AppColors.textPrimary,
+                          color: isExpired
+                              ? AppColors.error
+                              : AppColors.textPrimary,
                         ),
                       ),
-                      if (warranty?.renewalAmount != null && warranty!.renewalAmount! > 0) ...[
-                        const SizedBox(width: 12),
+                      if (warranty?.renewalAmount != null &&
+                          warranty!.renewalAmount! > 0) ...[
                         Text(
                           'Cost: ₹${warranty.renewalAmount!.toStringAsFixed(0)}',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ],
                     ],
@@ -448,28 +479,33 @@ class ApplianceHistoryDialog extends StatelessWidget {
                     ),
                   ],
                   const Divider(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    spacing: AppConstants.paddingSmall,
+                    runSpacing: AppConstants.paddingSmall,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'Uploaded: ${AppFormatters.formatDate(doc.createdAt)}',
-                        style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.textMuted,
+                        ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          TextButton.icon(
-                            onPressed: () => onPreview(doc),
-                            icon: const Icon(Icons.visibility_outlined, size: 14),
-                            label: const Text('Preview', style: TextStyle(fontSize: 11)),
-                          ),
-                          const SizedBox(width: 6),
-                          TextButton.icon(
-                            onPressed: () => onDownload(doc),
-                            icon: const Icon(Icons.download_outlined, size: 14),
-                            label: const Text('Download', style: TextStyle(fontSize: 11)),
-                          ),
-                        ],
+                      TextButton.icon(
+                        onPressed: () => onPreview(doc),
+                        icon: const Icon(Icons.visibility_outlined, size: 14),
+                        label: const Text(
+                          'Preview',
+                          style: TextStyle(fontSize: 11),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () => onDownload(doc),
+                        icon: const Icon(Icons.download_outlined, size: 14),
+                        label: const Text(
+                          'Download',
+                          style: TextStyle(fontSize: 11),
+                        ),
                       ),
                     ],
                   ),
